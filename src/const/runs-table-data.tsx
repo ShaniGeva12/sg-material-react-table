@@ -53,7 +53,9 @@ const lastNames = [
     'Jones', 'Garcia', 'Miller', 'Davis', 'Wilson', 'Anderson', 'Taylor', 'Thomas',
 ];
 
-const totalRuns = 1000;
+const middleInitialLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const nameCombinationCount = firstNames.length * lastNames.length;
+const totalRuns = 200_000;
 const maxVersion = 300;
 const highestRepeatableVersion = 290;
 const generatedRunCount = totalRuns - sampleRuns.length;
@@ -77,7 +79,13 @@ export const data: RunDetails[] = [
         const sample = sampleRuns[index % sampleRuns.length];
         const endTime = lastSampleEndTime - (index + 1) * minuteInMs;
         const firstName = firstNames[index % firstNames.length];
-        const lastName = lastNames[Math.floor(index / firstNames.length)];
+        const lastName = lastNames[Math.floor(index / firstNames.length) % lastNames.length];
+        const middleInitialIndex = Math.floor(index / nameCombinationCount) - 1;
+        const middleInitials = middleInitialIndex < 0 ? [] : [
+            middleInitialLetters[Math.floor(middleInitialIndex / middleInitialLetters.length)],
+            middleInitialLetters[middleInitialIndex % middleInitialLetters.length],
+        ];
+        const nameParts = [firstName, ...middleInitials, lastName];
 
         return {
             ...sample,
@@ -86,8 +94,8 @@ export const data: RunDetails[] = [
             endTime: new Date(endTime),
             versionName: `${version}-version`,
             user: {
-                name: `${firstName} ${lastName}`,
-                email: `${firstName}.${lastName}@example.com`.toLowerCase(),
+                name: nameParts.join(' '),
+                email: `${nameParts.join('.').toLowerCase()}@example.com`,
             },
         };
     }),
