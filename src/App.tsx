@@ -68,6 +68,9 @@ function App() {
       rowVirtualizerOptions: { overscan: 5 }, // optionally customize the row virtualizer
   });
 
+  // TODO: Add loader while fetching data
+  //  TODO: consider styling the table
+
   return (
     <>
         <div className="app-container">
