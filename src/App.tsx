@@ -1,8 +1,8 @@
-import { useMemo } from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
-  MaterialReactTable,
-  useMaterialReactTable,
-  type MRT_ColumnDef,
+    MaterialReactTable,
+    useMaterialReactTable,
+    type MRT_ColumnDef, type MRT_SortingState, type MRT_RowVirtualizer,
 } from 'material-react-table';
 import './App.css'
 import type {RunDetails} from "./types_interfaces/run-details.tsx";
@@ -41,16 +41,39 @@ function App() {
       [],
   );
 
+  //optionally access the underlying virtualizer instance
+  const rowVirtualizerInstanceRef = useRef<MRT_RowVirtualizer>(null);
+  const [sorting, setSorting] = useState<MRT_SortingState>([]);
+
+    useEffect(() => {
+        //scroll to the top of the table when the sorting changes
+        try {
+            rowVirtualizerInstanceRef.current?.scrollToIndex?.(0);
+        } catch (error) {
+            console.error(error);
+        }
+    }, [sorting]);
+
   const table = useMaterialReactTable({
       columns,
-      data, //data must be memoized or stable (useState, useMemo, defined outside of this component, etc.)
+      data, // data must be memoized or stable (useState, useMemo, defined outside of this component, etc.)
       enableBottomToolbar: false,
       enablePagination: false,
+      enableGlobalFilterModes: true,
+      enableRowVirtualization: true,
+      onSortingChange: setSorting,
+      state: { sorting },
+      rowVirtualizerInstanceRef, // optional
+      muiTableContainerProps: { sx: { maxHeight: '300px' } },
+      rowVirtualizerOptions: { overscan: 5 }, // optionally customize the row virtualizer
   });
 
   return (
     <>
-      <MaterialReactTable table={table} />
+        <div className="app-container">
+            <MaterialReactTable table={table} />
+        </div>
+
     </>
   )
 }
