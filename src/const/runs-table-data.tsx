@@ -55,27 +55,30 @@ const lastNames = [
 
 const middleInitialLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const nameCombinationCount = firstNames.length * lastNames.length;
-const totalRuns = 200_000;
+const initialRunCount = 1_000;
+export const totalRuns = 200_000;
 const maxVersion = 300;
 const highestRepeatableVersion = 290;
-const generatedRunCount = totalRuns - sampleRuns.length;
-const generatedVersions = Array.from({length: generatedRunCount}, (_, index) => {
+const initialGeneratedVersions = Array.from({length: initialRunCount - sampleRuns.length}, (_, index) => {
     const version = sampleRuns.length + index + 1;
     return version <= maxVersion ? version : Math.floor(Math.random() * highestRepeatableVersion) + 1;
 });
 
-for (let index = generatedVersions.length - 1; index > 0; index--) {
+for (let index = initialGeneratedVersions.length - 1; index > 0; index--) {
     const swapIndex = Math.floor(Math.random() * (index + 1));
-    [generatedVersions[index], generatedVersions[swapIndex]] = [generatedVersions[swapIndex], generatedVersions[index]];
+    [initialGeneratedVersions[index], initialGeneratedVersions[swapIndex]] = [
+        initialGeneratedVersions[swapIndex], initialGeneratedVersions[index],
+    ];
 }
 
 const firstGeneratedRunId = Math.max(...sampleRuns.map(({runId}) => runId)) + 1;
 const lastSampleEndTime = sampleRuns[sampleRuns.length - 1].endTime.getTime();
 const minuteInMs = 60_000;
 
-export const data: RunDetails[] = [
-    ...sampleRuns,
-    ...generatedVersions.map((version, index) => {
+function generateRuns(startIndex: number, count: number): RunDetails[] {
+    return Array.from({length: count}, (_, offset) => {
+        const index = startIndex + offset;
+        const version = initialGeneratedVersions[index] ?? Math.floor(Math.random() * highestRepeatableVersion) + 1;
         const sample = sampleRuns[index % sampleRuns.length];
         const endTime = lastSampleEndTime - (index + 1) * minuteInMs;
         const firstName = firstNames[index % firstNames.length];
@@ -98,5 +101,14 @@ export const data: RunDetails[] = [
                 email: `${nameParts.join('.').toLowerCase()}@example.com`,
             },
         };
-    }),
+    });
+}
+
+export const initialRuns: RunDetails[] = [
+    ...sampleRuns,
+    ...generateRuns(0, initialRunCount - sampleRuns.length),
 ];
+
+export function getNextRuns(loadedCount: number, batchSize: number): RunDetails[] {
+    return generateRuns(loadedCount - sampleRuns.length, Math.min(batchSize, totalRuns - loadedCount));
+}
