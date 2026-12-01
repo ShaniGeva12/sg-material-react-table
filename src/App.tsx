@@ -1,4 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
+import LinearProgress from '@mui/material/LinearProgress';
+import Typography from '@mui/material/Typography';
 import {
     MaterialReactTable,
     useMaterialReactTable,
@@ -57,7 +59,14 @@ function App() {
   const table = useMaterialReactTable({
       columns,
       data, // data must be memoized or stable (useState, useMemo, defined outside of this component, etc.)
-      enableBottomToolbar: false,
+      renderBottomToolbar: () => (
+          <>
+              <LinearProgress aria-labelledby="runs-loading-message" />
+              <Typography id="runs-loading-message" variant="body2" align="center" sx={{ py: 1 }}>
+                  טוען עוד נתונים
+              </Typography>
+          </>
+      ),
       enablePagination: false,
       enableGlobalFilterModes: true,
       enableRowVirtualization: true,
