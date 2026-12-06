@@ -1,11 +1,11 @@
 import './App.css'
 // import RunsTableExample from './components/runs-table-exmaple.tsx'
-import ChartCard from "./components/chart-card.tsx";
+import StatisticsPage from './components/statistics-page.tsx';
 
 function App() {
   return (
     <div className="app-container">
-        <ChartCard/>
+      <StatisticsPage />
       {/*<RunsTableExample />*/}
     </div>
   )
