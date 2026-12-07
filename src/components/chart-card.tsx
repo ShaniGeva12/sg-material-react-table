@@ -23,10 +23,11 @@ type ChartCardProps = {
     headerAction?: {label: string; onClick: () => void; opensDialog?: boolean};
 };
 
-function ChartLegend({items, total, showAllLabels}: {
+function ChartLegend({items, total, showAllLabels, onShowMore}: {
     items: StatisticDataItem[];
     total: number;
     showAllLabels: boolean;
+    onShowMore?: () => void;
 }) {
     const visibleItemCount = 5;
     const visibleItems = showAllLabels ? items : items.slice(0, visibleItemCount);
@@ -62,7 +63,23 @@ function ChartLegend({items, total, showAllLabels}: {
                 </Box>
             ))}
             {!showAllLabels && items.length > visibleItemCount && (
-                <Box component="li" sx={{color: '#90caf9'}}>more items...</Box>
+                <Box component="li" sx={{color: '#90caf9'}}>
+                    {onShowMore ? (
+                        <Box
+                            component="button"
+                            type="button"
+                            aria-haspopup="dialog"
+                            onClick={onShowMore}
+                            sx={{
+                                display: 'block', width: '100%', textAlign: 'start', p: 0, border: 0,
+                                bgcolor: 'transparent', color: 'inherit', font: 'inherit', cursor: 'pointer',
+                                '&:hover, &:focus-visible': {textDecoration: 'underline'},
+                            }}
+                        >
+                            more items...
+                        </Box>
+                    ) : 'more items...'}
+                </Box>
             )}
         </Box>
     );
@@ -147,7 +164,12 @@ function ChartCard({group, fillAvailableSpace = false, showAllLabels = false, he
                         Total: {total.toLocaleString()}
                     </Box>
                 </Box>
-                <ChartLegend items={group.data} total={total} showAllLabels={showAllLabels} />
+                <ChartLegend
+                    items={group.data}
+                    total={total}
+                    showAllLabels={showAllLabels}
+                    onShowMore={headerAction?.opensDialog ? headerAction.onClick : undefined}
+                />
             </CardContent>
         </Card>
     );
