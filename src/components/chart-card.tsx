@@ -25,7 +25,7 @@ type ChartCardProps = {
     group: StatisticDataGroup;
     fillAvailableSpace?: boolean;
     showAllLabels?: boolean;
-    headerAction?: {label: string; onClick: () => void; opensDialog?: boolean};
+    headerAction?: {label: string; onClick: () => void; opensDialog?: boolean; iconUrl?: string};
 };
 
 function ChartLegend({items, total, showAllLabels, onShowMore}: {
@@ -94,6 +94,7 @@ function ChartCard({group, fillAvailableSpace = false, showAllLabels = false, he
     const total = group.data.reduce((sum, {value}) => sum + value, 0);
     const iconName = group.icon?.replace(/\.svg$/, '') ?? 'globe';
     const groupIcon = headerIcons[`../assets/icons/${iconName}.svg`] ?? globeIcon;
+    const actionIcon = headerAction?.iconUrl ?? windowRestoreIcon;
 
     return (
         <Card
@@ -116,7 +117,7 @@ function ChartCard({group, fillAvailableSpace = false, showAllLabels = false, he
                 avatar={<Box aria-hidden sx={{...headerIconSx, mask: `url("${groupIcon}") center / contain no-repeat`}} />}
                 action={(
                     <>
-                        <Box aria-hidden sx={{...headerIconSx, mask: `url("${windowRestoreIcon}") center / contain no-repeat`}} />
+                        <Box aria-hidden sx={{...headerIconSx, mask: `url("${actionIcon}") center / contain no-repeat`}} />
                         {headerAction && (
                             <Box
                                 component="button"
