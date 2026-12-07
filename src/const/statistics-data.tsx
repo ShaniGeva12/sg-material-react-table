@@ -64,6 +64,30 @@ export const mapDamagedAreasStatusData: StatisticDataItem[] = [
 ];
 
 
+export const shieldsStatusData: StatisticDataItem[] = [
+    {id: 'buckler', label: 'Iron Buckler', value: 35, color: '#16856c'},
+    {id: 'kite', label: 'Knight’s Kite Shield', value: 25, color: '#3478c6'},
+    {id: 'tower', label: 'Dwarven Tower Shield', value: 20, color: '#8054b3'},
+    {id: 'runic', label: 'Runic Ward Shield', value: 12, color: '#cf525d'},
+    {id: 'dragonhide', label: 'Dragonhide Shield', value: 8, color: '#c27b1a'},
+];
+
+export const gnomesStatusData: StatisticDataItem[] = [
+    {id: 'forest', label: 'Forest Gnome', value: 32, color: '#16856c'},
+    {id: 'rock', label: 'Rock Gnome', value: 27, color: '#3478c6'},
+    {id: 'deep', label: 'Deep Gnome', value: 19, color: '#8054b3'},
+    {id: 'tinker', label: 'Tinker Gnome', value: 14, color: '#cf525d'},
+    {id: 'frost', label: 'Frost Gnome', value: 8, color: '#c27b1a'},
+];
+
+export const wizardsStatusData: StatisticDataItem[] = [
+    {id: 'evoker', label: 'Evoker', value: 30, color: '#16856c'},
+    {id: 'illusionist', label: 'Illusionist', value: 25, color: '#3478c6'},
+    {id: 'necromancer', label: 'Necromancer', value: 20, color: '#8054b3'},
+    {id: 'diviner', label: 'Diviner', value: 15, color: '#cf525d'},
+    {id: 'conjurer', label: 'Conjurer', value: 10, color: '#c27b1a'},
+];
+
 export const statisticsPageData: StatisticsData = {
     countries: {
         id: 0,
@@ -93,16 +117,16 @@ export const statisticsPageData: StatisticsData = {
     shields: {
         id: 5,
         title: 'Shields',
-        data: [],
+        data: shieldsStatusData,
     },
     gnomes: {
         id: 6,
         title: 'Gnomes',
-        data: [],
+        data: gnomesStatusData,
     },
     wizards: {
         id: 7,
         title: 'Wizards',
-        data: [],
+        data: wizardsStatusData,
     },
 };
