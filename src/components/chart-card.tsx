@@ -1,7 +1,16 @@
+import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import {PieChart} from '@mui/x-charts/PieChart';
+import globeIcon from '../assets/icons/globe.svg';
+import windowRestoreIcon from '../assets/icons/window-restore.svg';
+
+const headerIconSx = {
+    width: 'clamp(12px, 7cqh, 20px)',
+    height: 'clamp(12px, 7cqh, 20px)',
+    bgcolor: 'currentColor',
+};
 
 const runStatusData = [
     {id: 'completed', label: 'Completed', value: 42, color: '#16856c'},
@@ -30,13 +39,19 @@ function ChartCard({fillAvailableSpace = false}: {fillAvailableSpace?: boolean})
         >
             <CardHeader
                 title="Run status"
-                sx={{bgcolor: '#414650', p: 'clamp(3px, 3cqh, 16px)'}}
-                slotProps={{title: {
-                    component: 'h2',
-                    variant: 'h6',
-                    color: 'inherit',
-                    sx: {fontSize: 'clamp(11px, 7cqh, 20px)', lineHeight: 1.2},
-                }}}
+                avatar={<Box aria-hidden sx={{...headerIconSx, mask: `url("${globeIcon}") center / contain no-repeat`}} />}
+                action={<Box aria-hidden sx={{...headerIconSx, mask: `url("${windowRestoreIcon}") center / contain no-repeat`}} />}
+                sx={{bgcolor: '#414650', p: 'clamp(3px, 3cqh, 16px)', gap: 1, textAlign: 'start'}}
+                slotProps={{
+                    avatar: {sx: {m: 0}},
+                    action: {sx: {m: 0, alignSelf: 'center'}},
+                    title: {
+                        component: 'h2',
+                        variant: 'h6',
+                        color: 'inherit',
+                        sx: {fontSize: 'clamp(11px, 7cqh, 20px)', lineHeight: 1.2},
+                    },
+                }}
             />
             <CardContent sx={{flex: 1, minHeight: 0, p: 0, '&:last-child': {pb: 0}}}>
                 <PieChart
