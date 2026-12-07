@@ -22,10 +22,9 @@ function StatisticsPage() {
                 gridAutoRows: 'minmax(0, 1fr)',
                 rowGap: cardGap,
                 columnGap: cardGap,
-                '& > *': {height: 'auto', minHeight: 0, maxWidth: 'none'},
             }}
         >
-            {Array.from({length: 8}, (_, index) => <ChartCard key={index} />)}
+            {Array.from({length: 8}, (_, index) => <ChartCard key={index} fillAvailableSpace />)}
         </Box>
     );
 }

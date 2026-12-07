@@ -11,15 +11,16 @@ const runStatusData = [
     {id: 'canceled', label: 'Canceled', value: 7, color: '#c27b1a'},
 ];
 
-function ChartCard() {
+function ChartCard({fillAvailableSpace = false}: {fillAvailableSpace?: boolean}) {
     return (
         <Card
             variant="outlined"
             sx={{
                 boxSizing: 'border-box',
                 width: '100%',
-                maxWidth: 380,
-                height: 320,
+                maxWidth: fillAvailableSpace ? 'none' : 380,
+                height: fillAvailableSpace ? 'auto' : 320,
+                minHeight: 0,
                 containerType: 'size',
                 display: 'flex',
                 flexDirection: 'column',
