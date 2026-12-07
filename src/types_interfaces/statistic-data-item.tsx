@@ -8,6 +8,7 @@ export type StatisticDataItem = {
 export type StatisticDataGroup = {
     id: string | number;
     title: string;
+    icon?: string;
     data: StatisticDataItem[];
 };
 

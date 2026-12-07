@@ -9,6 +9,11 @@ import type {StatisticDataGroup, StatisticDataItem} from '../types_interfaces/st
 
 const chartMargin = 4;
 const percentageFormatter = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});
+const headerIcons = import.meta.glob<string>('../assets/icons/*.svg', {
+    eager: true,
+    import: 'default',
+    query: '?url',
+});
 
 const headerIconSx = {
     width: 'clamp(12px, 7cqh, 20px)',
@@ -87,6 +92,8 @@ function ChartLegend({items, total, showAllLabels, onShowMore}: {
 
 function ChartCard({group, fillAvailableSpace = false, showAllLabels = false, headerAction}: ChartCardProps) {
     const total = group.data.reduce((sum, {value}) => sum + value, 0);
+    const iconName = group.icon?.replace(/\.svg$/, '') ?? 'globe';
+    const groupIcon = headerIcons[`../assets/icons/${iconName}.svg`] ?? globeIcon;
 
     return (
         <Card
@@ -106,7 +113,7 @@ function ChartCard({group, fillAvailableSpace = false, showAllLabels = false, he
         >
             <CardHeader
                 title={group.title}
-                avatar={<Box aria-hidden sx={{...headerIconSx, mask: `url("${globeIcon}") center / contain no-repeat`}} />}
+                avatar={<Box aria-hidden sx={{...headerIconSx, mask: `url("${groupIcon}") center / contain no-repeat`}} />}
                 action={(
                     <>
                         <Box aria-hidden sx={{...headerIconSx, mask: `url("${windowRestoreIcon}") center / contain no-repeat`}} />

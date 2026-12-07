@@ -92,41 +92,49 @@ export const statisticsPageData: StatisticsData = {
     countries: {
         id: 0,
         title: 'Countries',
+        icon: 'globe',
         data: countriesStatusData,
     },
     mapAreas: {
         id: 1,
         title: 'Map Areas',
+        icon: 'map',
         data: mapAreasStatusData,
     },
     mapDamagedAreas: {
         id: 2,
         title: 'Map Damaged Areas',
+        icon: 'explosion.svg',
         data: mapDamagedAreasStatusData,
     },
     darts: {
         id: 3,
         title: 'Darts',
+        icon: 'rocket',
         data: dartsStatusData,
     },
     dartsHits: {
         id: 4,
         title: 'Darts Hits',
+        icon: 'bullseye',
         data: dartsHitsStatusData,
     },
     shields: {
         id: 5,
         title: 'Shields',
+        icon: 'shield-halved',
         data: shieldsStatusData,
     },
     gnomes: {
         id: 6,
         title: 'Gnomes',
+        icon: 'shapes',
         data: gnomesStatusData,
     },
     wizards: {
         id: 7,
         title: 'Wizards',
+        icon: 'hat-wizard',
         data: wizardsStatusData,
     },
 };
