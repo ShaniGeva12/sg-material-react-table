@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import ChartCard from './chart-card.tsx';
+import {statisticsPageData} from '../const/statistics-data.tsx';
 
 const cardGap = 'clamp(8px, 1.5vmin, 16px)';
 
@@ -24,7 +25,9 @@ function StatisticsPage() {
                 columnGap: cardGap,
             }}
         >
-            {Array.from({length: 8}, (_, index) => <ChartCard key={index} fillAvailableSpace />)}
+            {Object.values(statisticsPageData).map((group) => (
+                <ChartCard key={group.id} group={group} fillAvailableSpace />
+            ))}
         </Box>
     );
 }
