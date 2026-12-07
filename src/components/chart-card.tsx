@@ -5,6 +5,7 @@ import CardHeader from '@mui/material/CardHeader';
 import {PieChart} from '@mui/x-charts/PieChart';
 import globeIcon from '../assets/icons/globe.svg';
 import windowRestoreIcon from '../assets/icons/window-restore.svg';
+import type {StatisticDataGroup} from '../types_interfaces/statistic-data-item.tsx';
 
 const headerIconSx = {
     width: 'clamp(12px, 7cqh, 20px)',
@@ -12,15 +13,12 @@ const headerIconSx = {
     bgcolor: 'currentColor',
 };
 
-const runStatusData = [
-    {id: 'completed', label: 'Completed', value: 42, color: '#16856c'},
-    {id: 'running', label: 'Running', value: 24, color: '#3478c6'},
-    {id: 'queued', label: 'Queued', value: 16, color: '#8054b3'},
-    {id: 'failed', label: 'Failed', value: 11, color: '#cf525d'},
-    {id: 'canceled', label: 'Canceled', value: 7, color: '#c27b1a'},
-];
+type ChartCardProps = {
+    group: StatisticDataGroup;
+    fillAvailableSpace?: boolean;
+};
 
-function ChartCard({fillAvailableSpace = false}: {fillAvailableSpace?: boolean}) {
+function ChartCard({group, fillAvailableSpace = false}: ChartCardProps) {
     return (
         <Card
             variant="outlined"
@@ -38,7 +36,7 @@ function ChartCard({fillAvailableSpace = false}: {fillAvailableSpace?: boolean})
             }}
         >
             <CardHeader
-                title="Run status"
+                title={group.title}
                 avatar={<Box aria-hidden sx={{...headerIconSx, mask: `url("${globeIcon}") center / contain no-repeat`}} />}
                 action={<Box aria-hidden sx={{...headerIconSx, mask: `url("${windowRestoreIcon}") center / contain no-repeat`}} />}
                 sx={{bgcolor: '#414650', p: 'clamp(3px, 3cqh, 16px)', gap: 1, textAlign: 'start'}}
@@ -55,13 +53,16 @@ function ChartCard({fillAvailableSpace = false}: {fillAvailableSpace?: boolean})
             />
             <CardContent sx={{flex: 1, minHeight: 0, p: 0, '&:last-child': {pb: 0}}}>
                 <PieChart
-                    title="Runs by status"
+                    title={group.title}
                     margin={4}
                     sx={{width: '100%', height: '100%'}}
                     slotProps={{
                         pieArc: {stroke: 'none'},
                         legend: {sx: {
                             color: 'inherit',
+                            minHeight: 0,
+                            flexWrap: 'nowrap',
+                            overflowY: 'auto',
                             fontSize: 'clamp(8px, 5cqh, 12px)',
                             gap: 'clamp(2px, 2cqh, 8px)',
                             m: 'clamp(2px, 2cqw, 8px)',
@@ -69,7 +70,7 @@ function ChartCard({fillAvailableSpace = false}: {fillAvailableSpace?: boolean})
                         }},
                     }}
                     series={[{
-                        data: runStatusData,
+                        data: group.data,
                         innerRadius: '60%',
                     }]}
                 />
