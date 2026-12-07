@@ -1,5 +1,5 @@
 import Dialog from '@mui/material/Dialog';
-import pictureInPictureIcon from '../assets/icons/picture-in-picture.svg';
+import compressIcon from '../assets/icons/compress.svg';
 import ChartCard from './chart-card.tsx';
 import type {StatisticDataGroup} from '../types_interfaces/statistic-data-item.tsx';
 
@@ -31,7 +31,7 @@ function ChartDialog({group, open, onClose, width, height}: ChartDialogProps) {
                 group={group}
                 fillAvailableSpace
                 showAllLabels
-                headerAction={{label: `Close ${group.title}`, onClick: onClose, iconUrl: pictureInPictureIcon}}
+                headerAction={{label: `Close ${group.title}`, onClick: onClose, iconUrl: compressIcon}}
             />
         </Dialog>
     );

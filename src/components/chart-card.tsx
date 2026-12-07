@@ -4,7 +4,7 @@ import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import {PieChart} from '@mui/x-charts/PieChart';
 import globeIcon from '../assets/icons/globe.svg';
-import windowRestoreIcon from '../assets/icons/window-restore.svg';
+import expandIcon from '../assets/icons/expand.svg';
 import type {StatisticDataGroup, StatisticDataItem} from '../types_interfaces/statistic-data-item.tsx';
 
 const chartMargin = 4;
@@ -94,7 +94,7 @@ function ChartCard({group, fillAvailableSpace = false, showAllLabels = false, he
     const total = group.data.reduce((sum, {value}) => sum + value, 0);
     const iconName = group.icon?.replace(/\.svg$/, '') ?? 'globe';
     const groupIcon = headerIcons[`../assets/icons/${iconName}.svg`] ?? globeIcon;
-    const actionIcon = headerAction?.iconUrl ?? windowRestoreIcon;
+    const actionIcon = headerAction?.iconUrl ?? expandIcon;
 
     return (
         <Card
