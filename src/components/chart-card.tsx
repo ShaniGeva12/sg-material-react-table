@@ -5,7 +5,9 @@ import CardHeader from '@mui/material/CardHeader';
 import {PieChart} from '@mui/x-charts/PieChart';
 import globeIcon from '../assets/icons/globe.svg';
 import windowRestoreIcon from '../assets/icons/window-restore.svg';
-import type {StatisticDataGroup} from '../types_interfaces/statistic-data-item.tsx';
+import type {StatisticDataGroup, StatisticDataItem} from '../types_interfaces/statistic-data-item.tsx';
+
+const chartMargin = 4;
 
 const headerIconSx = {
     width: 'clamp(12px, 7cqh, 20px)',
@@ -18,7 +20,38 @@ type ChartCardProps = {
     fillAvailableSpace?: boolean;
 };
 
+function ChartLegend({items}: {items: StatisticDataItem[]}) {
+    const visibleItemCount = 5;
+
+    return (
+        <Box component="ul" aria-label="Chart legend" sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            listStyle: 'none',
+            textAlign: 'start',
+            fontSize: 'clamp(8px, 5cqh, 12px)',
+            lineHeight: 1.15,
+            gap: '2px',
+            m: 0,
+            p: 0,
+            paddingInlineStart: `${chartMargin}px`,
+        }}>
+            {items.slice(0, visibleItemCount).map(({id, color, label}) => (
+                <Box component="li" key={id} sx={{display: 'flex', alignItems: 'center', gap: 0.5}}>
+                    <Box component="span" aria-hidden sx={{width: '0.75em', height: '0.75em', flexShrink: 0, bgcolor: color}} />
+                    {label}
+                </Box>
+            ))}
+            {items.length > visibleItemCount && (
+                <Box component="li" sx={{color: '#90caf9'}}>more items...</Box>
+            )}
+        </Box>
+    );
+}
+
 function ChartCard({group, fillAvailableSpace = false}: ChartCardProps) {
+    const total = group.data.reduce((sum, {value}) => sum + value, 0);
+
     return (
         <Card
             variant="outlined"
@@ -51,29 +84,34 @@ function ChartCard({group, fillAvailableSpace = false}: ChartCardProps) {
                     },
                 }}
             />
-            <CardContent sx={{flex: 1, minHeight: 0, p: 0, '&:last-child': {pb: 0}}}>
-                <PieChart
-                    title={group.title}
-                    margin={4}
-                    sx={{width: '100%', height: '100%'}}
-                    slotProps={{
-                        pieArc: {stroke: 'none'},
-                        legend: {sx: {
-                            color: 'inherit',
-                            minHeight: 0,
-                            flexWrap: 'nowrap',
-                            overflowY: 'auto',
-                            fontSize: 'clamp(8px, 5cqh, 12px)',
-                            gap: 'clamp(2px, 2cqh, 8px)',
-                            m: 'clamp(2px, 2cqw, 8px)',
-                            '& .MuiChartsLegend-series': {gap: 'clamp(2px, 2cqw, 8px)'},
-                        }},
-                    }}
-                    series={[{
-                        data: group.data,
-                        innerRadius: '60%',
-                    }]}
-                />
+            <CardContent sx={{
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'clamp(6px, 4cqh, 14px)',
+                p: 'clamp(4px, 3cqw, 12px)',
+                '&:last-child': {pb: 'clamp(4px, 3cqw, 12px)'},
+            }}>
+                <Box sx={{display: 'flex', alignItems: 'center', gap: 1, textAlign: 'start'}}>
+                    <Box sx={{width: 'min(38cqw, 34cqh)', aspectRatio: '1', flexShrink: 0}}>
+                        <PieChart
+                            title={group.title}
+                            margin={chartMargin}
+                            sx={{width: '100%', height: '100%'}}
+                            hideLegend
+                            slotProps={{pieArc: {stroke: 'none'}}}
+                            series={[{
+                                data: group.data,
+                                innerRadius: '60%',
+                            }]}
+                        />
+                    </Box>
+                    <Box component="p" sx={{fontSize: 'clamp(11px, 6cqh, 18px)', fontWeight: 600}}>
+                        Total: {total.toLocaleString()}
+                    </Box>
+                </Box>
+                <ChartLegend items={group.data} />
             </CardContent>
         </Card>
     );
