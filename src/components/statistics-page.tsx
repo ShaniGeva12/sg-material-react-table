@@ -2,6 +2,7 @@ import {useRef, useState} from 'react';
 import Box from '@mui/material/Box';
 import ChartCard from './chart-card.tsx';
 import ChartDialog from './chart-dialog.tsx';
+import type {ChartItemSelection} from './chart-legend.tsx';
 import {statisticsPageData} from '../const/statistics-data.tsx';
 import type {StatisticDataGroup} from '../types_interfaces/statistic-data-item.tsx';
 
@@ -11,6 +12,18 @@ function StatisticsPage() {
     const gridRef = useRef<HTMLDivElement>(null);
     const [selectedChart, setSelectedChart] = useState<{group: StatisticDataGroup; width: number; height: number}>();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [selectedItemsByChart, setSelectedItemsByChart] = useState(new Map<StatisticDataGroup['id'], Set<string>>());
+
+    function getSelection(chartId: StatisticDataGroup['id']): ChartItemSelection {
+        return {
+            selectedItemIds: selectedItemsByChart.get(chartId),
+            onToggleItem: (itemId) => setSelectedItemsByChart((current) => {
+                const selectedItems = new Set(current.get(chartId));
+                if (!selectedItems.delete(itemId)) selectedItems.add(itemId);
+                return new Map(current).set(chartId, selectedItems);
+            }),
+        };
+    }
 
     function openChart(group: StatisticDataGroup) {
         const grid = gridRef.current;
@@ -52,12 +65,18 @@ function StatisticsPage() {
                 <ChartCard
                     key={group.id}
                     group={group}
+                    selection={getSelection(group.id)}
                     fillAvailableSpace
                     headerAction={{label: `Expand ${group.title}`, onClick: () => openChart(group), opensDialog: true}}
                 />
             ))}
             {selectedChart && (
-                <ChartDialog {...selectedChart} open={isDialogOpen} onClose={() => setIsDialogOpen(false)} />
+                <ChartDialog
+                    {...selectedChart}
+                    selection={getSelection(selectedChart.group.id)}
+                    open={isDialogOpen}
+                    onClose={() => setIsDialogOpen(false)}
+                />
             )}
         </Box>
     );
