@@ -1,0 +1,67 @@
+import type {StatisticDataItem} from "../types_interfaces/statistic-data-item.tsx";
+import Box from "@mui/material/Box";
+
+const percentageFormatter = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});
+
+export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargin}: {
+    items: StatisticDataItem[];
+    total: number;
+    showAllLabels: boolean;
+    onShowMore?: () => void;
+    chartMargin: number;
+}) {
+    const visibleItemCount = 5;
+    const visibleItems = showAllLabels ? items : items.slice(0, visibleItemCount);
+
+    return (
+        <Box component="ul" aria-label="Chart legend" sx={{
+            display: showAllLabels ? 'grid' : 'flex',
+            flexDirection: 'column',
+            gridTemplateColumns: `repeat(${items.length > 10 ? 3 : 2}, minmax(0, 1fr))`,
+            listStyle: 'none',
+            textAlign: 'start',
+            fontSize: 'clamp(8px, 5cqh, 12px)',
+            lineHeight: 1.15,
+            gap: showAllLabels ? 'clamp(4px, 2cqh, 12px) clamp(10px, 4cqw, 24px)' : '2px 8px',
+            m: 0,
+            p: 0,
+            paddingInlineStart: `${chartMargin}px`,
+        }}>
+            {visibleItems.map(({id, color, label, value}) => (
+                <Box component="li" key={id} sx={{
+                    display: 'grid',
+                    gridTemplateColumns: 'auto minmax(0, 1fr) auto auto',
+                    alignItems: 'center',
+                    gap: 0.5,
+                    fontVariantNumeric: 'tabular-nums',
+                }}>
+                    <Box component="span" aria-hidden sx={{width: '0.75em', height: '0.75em', flexShrink: 0, bgcolor: color}} />
+                    <Box component="span" sx={{overflowWrap: 'anywhere'}}>{label}</Box>
+                    <Box component="span" sx={{whiteSpace: 'nowrap'}}>{value.toLocaleString()}</Box>
+                    <Box component="span" sx={{width: '6ch', textAlign: 'end', whiteSpace: 'nowrap'}}>
+                        {percentageFormatter.format(total === 0 ? 0 : value / total)}
+                    </Box>
+                </Box>
+            ))}
+            {!showAllLabels && items.length > visibleItemCount && (
+                <Box component="li" sx={{color: '#90caf9'}}>
+                    {onShowMore ? (
+                        <Box
+                            component="button"
+                            type="button"
+                            aria-haspopup="dialog"
+                            onClick={onShowMore}
+                            sx={{
+                                display: 'block', width: '100%', textAlign: 'start', p: 0, border: 0,
+                                bgcolor: 'transparent', color: 'inherit', font: 'inherit', cursor: 'pointer',
+                                '&:hover, &:focus-visible': {textDecoration: 'underline'},
+                            }}
+                        >
+                            more items...
+                        </Box>
+                    ) : 'more items...'}
+                </Box>
+            )}
+        </Box>
+    );
+}
