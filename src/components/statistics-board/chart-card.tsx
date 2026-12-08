@@ -3,9 +3,9 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import {PieChart} from '@mui/x-charts/PieChart';
-import globeIcon from '../assets/icons/globe.svg';
-import expandIcon from '../assets/icons/expand.svg';
-import type {StatisticDataGroup} from '../types_interfaces/statistic-data-item.tsx';
+import globeIcon from '../../assets/icons/globe.svg';
+import expandIcon from '../../assets/icons/expand.svg';
+import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 import {ChartLegend, type ChartItemSelection} from './chart-legend.tsx';
 
 const chartMargin = 4;

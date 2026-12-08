@@ -1,4 +1,4 @@
-import type {StatisticDataItem} from "../types_interfaces/statistic-data-item.tsx";
+import type {StatisticDataItem} from "../../types_interfaces/statistic-data-item.tsx";
 import Box from "@mui/material/Box";
 
 const percentageFormatter = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});

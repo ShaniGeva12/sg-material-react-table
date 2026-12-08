@@ -3,8 +3,8 @@ import Box from '@mui/material/Box';
 import ChartCard from './chart-card.tsx';
 import ChartDialog from './chart-dialog.tsx';
 import type {ChartItemSelection} from './chart-legend.tsx';
-import {statisticsPageData} from '../const/statistics-data.tsx';
-import type {StatisticDataGroup} from '../types_interfaces/statistic-data-item.tsx';
+import {statisticsPageData} from '../../const/statistics-data.tsx';
+import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 
 const cardGap = 'clamp(8px, 1.5vmin, 16px)';
 

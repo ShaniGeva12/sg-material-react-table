@@ -1,6 +1,6 @@
 import './App.css'
 // import RunsTableExample from './components/runs-table-exmaple.tsx'
-import StatisticsPage from './components/statistics-page.tsx';
+import StatisticsPage from './components/statistics-board/statistics-page.tsx';
 
 function App() {
   return (
