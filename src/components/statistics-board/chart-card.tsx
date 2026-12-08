@@ -9,7 +9,7 @@ import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-ite
 import {ChartLegend, type ChartItemSelection} from './chart-legend.tsx';
 
 const chartMargin = 4;
-const headerIcons = import.meta.glob<string>('../assets/icons/*.svg', {
+const headerIcons = import.meta.glob<string>('../../assets/icons/*.svg', {
     eager: true,
     import: 'default',
     query: '?url',
@@ -32,7 +32,7 @@ type ChartCardProps = {
 function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels = false, headerAction}: ChartCardProps) {
     const total = group.data.reduce((sum, {value}) => sum + value, 0);
     const iconName = group.icon?.replace(/\.svg$/, '') ?? 'globe';
-    const groupIcon = headerIcons[`../assets/icons/${iconName}.svg`] ?? globeIcon;
+    const groupIcon = headerIcons[`../../assets/icons/${iconName}.svg`] ?? globeIcon;
     const actionIcon = headerAction?.iconUrl ?? expandIcon;
 
     return (
