@@ -2,6 +2,16 @@ import type {StatisticDataItem} from "../types_interfaces/statistic-data-item.ts
 import Box from "@mui/material/Box";
 
 const percentageFormatter = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});
+const dialogColumnGap = 'clamp(10px, 4cqw, 24px)';
+const columnDivider = {
+    content: '""',
+    position: 'absolute',
+    gridRow: '1 / -1',
+    insetBlock: 0,
+    insetInlineStart: `calc(${dialogColumnGap} / -2)`,
+    width: '1px',
+    bgcolor: 'rgba(185, 185, 185, 0.3)',
+};
 
 export type ChartItemSelection = {
     selectedItemIds?: ReadonlySet<string>;
@@ -17,18 +27,28 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
     selection: ChartItemSelection;
 }) {
     const visibleItemCount = 5;
-    const visibleItems = showAllLabels ? items : items.slice(0, visibleItemCount);
+    const sortedItems = [...items].sort((first, second) => second.value - first.value);
+    const visibleItems = showAllLabels ? sortedItems : sortedItems.slice(0, visibleItemCount);
+    const columnCount = items.length > 10 ? 3 : 2;
+    const rowCount = Math.ceil(items.length / columnCount);
 
     return (
         <Box component="ul" aria-label="Chart legend" sx={{
             display: showAllLabels ? 'grid' : 'flex',
             flexDirection: 'column',
-            gridTemplateColumns: `repeat(${items.length > 10 ? 3 : 2}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
+            gridTemplateRows: rowCount ? `repeat(${rowCount}, auto)` : 'none',
+            gridAutoFlow: 'column',
             listStyle: 'none',
             textAlign: 'start',
             fontSize: 'clamp(8px, 5cqh, 12px)',
             lineHeight: 1.15,
-            gap: showAllLabels ? 'clamp(4px, 2cqh, 12px) clamp(10px, 4cqw, 24px)' : '2px 8px',
+            gap: showAllLabels ? `clamp(4px, 2cqh, 12px) ${dialogColumnGap}` : '2px 8px',
+            ...(showAllLabels && items.length > 1 && {
+                position: 'relative',
+                '&::before': {...columnDivider, gridColumn: '2 / 3'},
+                ...(columnCount === 3 && {'&::after': {...columnDivider, gridColumn: '3 / 4'}}),
+            }),
             m: 0,
             p: 0,
             paddingInlineStart: `${chartMargin}px`,
