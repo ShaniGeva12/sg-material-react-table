@@ -1,0 +1,95 @@
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Tooltip from '@mui/material/Tooltip';
+import type {StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
+import {getChartIcon} from '../statistics-board/chart-icons.ts';
+
+const chipColors = {
+    color: '#5ca7ff',
+    borderColor: 'currentColor',
+    bgcolor: '#2a2d36',
+};
+
+type ChipsHeaderProps = {
+    groups: StatisticDataGroup[];
+    selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
+    onClearChart: (chartId: StatisticDataGroup['id']) => void;
+    onClearAll: () => void;
+};
+
+function SelectedItemLabel({label, color}: Pick<StatisticDataItem, 'label' | 'color'>) {
+    return (
+        <Box component="span" sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5, verticalAlign: 'middle'}}>
+            <Box component="span" aria-hidden sx={{width: 8, height: 8, flexShrink: 0, bgcolor: color}} />
+            {label}
+        </Box>
+    );
+}
+
+function ChipsHeader({groups, selectedItemsByChart, onClearChart, onClearAll}: ChipsHeaderProps) {
+    const chips = [...selectedItemsByChart].flatMap(([chartId, selectedIds]) => {
+        const group = groups.find(({id}) => id === chartId);
+        if (!group) return [];
+
+        const items = group.data.filter(({id}) => selectedIds.has(id));
+        if (items.length === 0) return [];
+
+        return [(
+            <Chip
+                key={group.id}
+                size="small"
+                variant="outlined"
+                sx={{
+                    ...chipColors,
+                    '&:hover, &.Mui-focusVisible': {bgcolor: chipColors.bgcolor},
+                    '& .MuiChip-icon, & .MuiChip-deleteIcon, & .MuiChip-deleteIcon:hover': {color: 'inherit'},
+                }}
+                icon={<Box component="span" aria-hidden sx={{
+                    width: 14,
+                    height: 14,
+                    bgcolor: 'currentColor',
+                    mask: `url("${getChartIcon(group.icon)}") center / contain no-repeat`,
+                }} />}
+                label={<>
+                    {group.title} / {items.length === 1 ? <SelectedItemLabel {...items[0]} /> : (
+                        <Tooltip describeChild title={
+                            <Box component="ul" sx={{m: 0, p: 0, listStyle: 'none'}}>
+                                {items.map((item) => <li key={item.id}><SelectedItemLabel {...item} /></li>)}
+                            </Box>
+                        }>
+                            <Box component="span" tabIndex={0}>{items.length} selected</Box>
+                        </Tooltip>
+                    )}
+                </>}
+                onDelete={() => onClearChart(group.id)}
+            />
+        )];
+    });
+
+    return (
+        <Box component="header" aria-label="Selected chart items" sx={{display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, px: 2, pt: 1}}>
+            <Button
+                size="small"
+                variant="outlined"
+                disabled={chips.length === 0}
+                onClick={onClearAll}
+                sx={{
+                    ...chipColors,
+                    textTransform: 'none',
+                    '&:hover:not(.Mui-disabled)': {
+                        color: chipColors.bgcolor,
+                        borderColor: 'currentColor',
+                        bgcolor: chipColors.color,
+                    },
+                    '&.Mui-disabled': {...chipColors, opacity: 0.45},
+                }}
+            >
+                clear all
+            </Button>
+            {chips}
+        </Box>
+    );
+}
+
+export default ChipsHeader;

@@ -3,25 +3,24 @@ import Box from '@mui/material/Box';
 import ChartCard from './chart-card.tsx';
 import ChartDialog from './chart-dialog.tsx';
 import type {ChartItemSelection} from './chart-legend.tsx';
-import {statisticsPageData} from '../../const/statistics-data.tsx';
 import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 
 const cardGap = 'clamp(8px, 1.5vmin, 16px)';
+type StatisticsPageProps = {
+    groups: StatisticDataGroup[];
+    selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
+    onToggleItem: (chartId: StatisticDataGroup['id'], itemId: string) => void;
+};
 
-function StatisticsPage() {
+function StatisticsPage({groups, selectedItemsByChart, onToggleItem}: StatisticsPageProps) {
     const gridRef = useRef<HTMLDivElement>(null);
     const [selectedChart, setSelectedChart] = useState<{group: StatisticDataGroup; width: number; height: number}>();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const [selectedItemsByChart, setSelectedItemsByChart] = useState(new Map<StatisticDataGroup['id'], Set<string>>());
 
     function getSelection(chartId: StatisticDataGroup['id']): ChartItemSelection {
         return {
             selectedItemIds: selectedItemsByChart.get(chartId),
-            onToggleItem: (itemId) => setSelectedItemsByChart((current) => {
-                const selectedItems = new Set(current.get(chartId));
-                if (!selectedItems.delete(itemId)) selectedItems.add(itemId);
-                return new Map(current).set(chartId, selectedItems);
-            }),
+            onToggleItem: (itemId) => onToggleItem(chartId, itemId),
         };
     }
 
@@ -46,7 +45,8 @@ function StatisticsPage() {
             sx={{
                 boxSizing: 'border-box',
                 width: '100%',
-                height: '100dvh',
+                flex: 1,
+                minHeight: 0,
                 p: 'clamp(4px, 1.5vmin, 16px)',
                 display: 'grid',
                 gridTemplateColumns: {
@@ -61,7 +61,7 @@ function StatisticsPage() {
                 columnGap: cardGap,
             }}
         >
-            {Object.values(statisticsPageData).map((group) => (
+            {groups.map((group) => (
                 <ChartCard
                     key={group.id}
                     group={group}

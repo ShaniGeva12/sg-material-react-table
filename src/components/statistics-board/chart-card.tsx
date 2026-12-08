@@ -3,17 +3,12 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import {PieChart} from '@mui/x-charts/PieChart';
-import globeIcon from '../../assets/icons/globe.svg';
 import expandIcon from '../../assets/icons/expand.svg';
 import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 import {ChartLegend, type ChartItemSelection} from './chart-legend.tsx';
+import {getChartIcon} from './chart-icons.ts';
 
 const chartMargin = 4;
-const headerIcons = import.meta.glob<string>('../../assets/icons/*.svg', {
-    eager: true,
-    import: 'default',
-    query: '?url',
-});
 
 const headerIconSx = {
     width: 'clamp(12px, 7cqh, 20px)',
@@ -31,8 +26,7 @@ type ChartCardProps = {
 
 function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels = false, headerAction}: ChartCardProps) {
     const total = group.data.reduce((sum, {value}) => sum + value, 0);
-    const iconName = group.icon?.replace(/\.svg$/, '') ?? 'globe';
-    const groupIcon = headerIcons[`../../assets/icons/${iconName}.svg`] ?? globeIcon;
+    const groupIcon = getChartIcon(group.icon);
     const actionIcon = headerAction?.iconUrl ?? expandIcon;
 
     return (
