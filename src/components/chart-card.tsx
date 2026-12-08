@@ -1,0 +1,127 @@
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import CardHeader from '@mui/material/CardHeader';
+import {PieChart} from '@mui/x-charts/PieChart';
+import globeIcon from '../assets/icons/globe.svg';
+import expandIcon from '../assets/icons/expand.svg';
+import type {StatisticDataGroup} from '../types_interfaces/statistic-data-item.tsx';
+import {ChartLegend, type ChartItemSelection} from './chart-legend.tsx';
+
+const chartMargin = 4;
+const headerIcons = import.meta.glob<string>('../assets/icons/*.svg', {
+    eager: true,
+    import: 'default',
+    query: '?url',
+});
+
+const headerIconSx = {
+    width: 'clamp(12px, 7cqh, 20px)',
+    height: 'clamp(12px, 7cqh, 20px)',
+    bgcolor: 'currentColor',
+};
+
+type ChartCardProps = {
+    group: StatisticDataGroup;
+    selection: ChartItemSelection;
+    fillAvailableSpace?: boolean;
+    showAllLabels?: boolean;
+    headerAction?: {label: string; onClick: () => void; opensDialog?: boolean; iconUrl?: string};
+};
+
+function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels = false, headerAction}: ChartCardProps) {
+    const total = group.data.reduce((sum, {value}) => sum + value, 0);
+    const iconName = group.icon?.replace(/\.svg$/, '') ?? 'globe';
+    const groupIcon = headerIcons[`../assets/icons/${iconName}.svg`] ?? globeIcon;
+    const actionIcon = headerAction?.iconUrl ?? expandIcon;
+
+    return (
+        <Card
+            variant="outlined"
+            sx={{
+                boxSizing: 'border-box',
+                width: '100%',
+                maxWidth: fillAvailableSpace ? 'none' : 380,
+                height: fillAvailableSpace ? 'auto' : 320,
+                minHeight: 0,
+                containerType: 'size',
+                display: 'flex',
+                flexDirection: 'column',
+                bgcolor: '#373C47',
+                color: '#b9b9b9',
+            }}
+        >
+            <CardHeader
+                title={group.title}
+                avatar={<Box aria-hidden sx={{...headerIconSx, mask: `url("${groupIcon}") center / contain no-repeat`}} />}
+                action={(
+                    <>
+                        <Box aria-hidden sx={{...headerIconSx, mask: `url("${actionIcon}") center / contain no-repeat`}} />
+                        {headerAction && (
+                            <Box
+                                component="button"
+                                type="button"
+                                aria-label={headerAction.label}
+                                aria-haspopup={headerAction.opensDialog ? 'dialog' : undefined}
+                                onClick={headerAction.onClick}
+                                sx={{
+                                    position: 'absolute', inset: 0, border: 0, bgcolor: 'transparent', cursor: 'pointer',
+                                    '&:focus-visible': {outline: '2px solid #90caf9', outlineOffset: '-2px'},
+                                }}
+                            />
+                        )}
+                    </>
+                )}
+                sx={{position: 'relative', bgcolor: '#414650', p: 'clamp(3px, 3cqh, 16px)', gap: 1, textAlign: 'start'}}
+                slotProps={{
+                    avatar: {sx: {m: 0}},
+                    action: {sx: {m: 0, alignSelf: 'center'}},
+                    title: {
+                        component: 'h2',
+                        variant: 'h6',
+                        color: 'inherit',
+                        sx: {fontSize: 'clamp(11px, 7cqh, 20px)', lineHeight: 1.2},
+                    },
+                }}
+            />
+            <CardContent sx={{
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'clamp(6px, 4cqh, 14px)',
+                p: 'clamp(4px, 3cqw, 12px)',
+                '&:last-child': {pb: 'clamp(4px, 3cqw, 12px)'},
+            }}>
+                <Box sx={{display: 'flex', alignItems: 'center', gap: 1, textAlign: 'start'}}>
+                    <Box sx={{width: 'min(38cqw, 34cqh)', aspectRatio: '1', flexShrink: 0}}>
+                        <PieChart
+                            title={group.title}
+                            margin={chartMargin}
+                            sx={{width: '100%', height: '100%'}}
+                            hideLegend
+                            slotProps={{pieArc: {stroke: 'none'}}}
+                            series={[{
+                                data: group.data,
+                                innerRadius: '60%',
+                            }]}
+                        />
+                    </Box>
+                    <Box component="p" sx={{fontSize: 'clamp(11px, 6cqh, 18px)', fontWeight: 600}}>
+                        Total: {total.toLocaleString()}
+                    </Box>
+                </Box>
+                <ChartLegend
+                    selection={selection}
+                    items={group.data}
+                    total={total}
+                    showAllLabels={showAllLabels}
+                    onShowMore={headerAction?.opensDialog ? headerAction.onClick : undefined}
+                    chartMargin={chartMargin}
+                />
+            </CardContent>
+        </Card>
+    );
+}
+
+export default ChartCard;
