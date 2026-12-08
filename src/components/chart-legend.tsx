@@ -43,23 +43,26 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                     </Box>
                 </Box>
             ))}
-            {!showAllLabels && items.length > visibleItemCount && (
-                <Box component="li" sx={{color: '#90caf9'}}>
-                    {onShowMore ? (
+            {!showAllLabels && (
+                <Box component="li" sx={{display: 'flex', alignItems: 'center', gap: 1, mt: '6px'}}>
+                    {items.length > visibleItems.length && (onShowMore ? (
                         <Box
                             component="button"
                             type="button"
                             aria-haspopup="dialog"
                             onClick={onShowMore}
                             sx={{
-                                display: 'block', width: '100%', textAlign: 'start', p: 0, border: 0,
-                                bgcolor: 'transparent', color: 'inherit', font: 'inherit', cursor: 'pointer',
+                                flex: 1, textAlign: 'start', p: 0, border: 0,
+                                bgcolor: 'transparent', color: '#90caf9', font: 'inherit', cursor: 'pointer',
                                 '&:hover, &:focus-visible': {textDecoration: 'underline'},
                             }}
                         >
                             more items...
                         </Box>
-                    ) : 'more items...'}
+                    ) : <Box component="span" sx={{color: '#90caf9'}}>more items...</Box>)}
+                    <Box component="span" sx={{marginInlineStart: 'auto', fontVariantNumeric: 'tabular-nums'}}>
+                        {visibleItems.length}/{items.length}
+                    </Box>
                 </Box>
             )}
         </Box>
