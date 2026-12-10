@@ -45,11 +45,11 @@ function App() {
     });
   }
 
-  function clearChartSelection(chartId: StatisticDataGroup['id']) {
+  function clearChartAndFollowingSelections(chartId: StatisticDataGroup['id']) {
     setSelectedItemsByChart((current) => {
-      const next = new Map(current);
-      next.delete(chartId);
-      return next;
+      const selections = [...current];
+      const index = selections.findIndex(([id]) => id === chartId);
+      return index === -1 ? current : new Map(selections.slice(0, index));
     });
   }
 
@@ -63,7 +63,7 @@ function App() {
         <ChipsHeader
           groups={chartGroups}
           selectedItemsByChart={selectedItemsByChart}
-          onClearChart={clearChartSelection}
+          onDeleteChip={clearChartAndFollowingSelections}
           onClearAll={() => setSelectedItemsByChart(new Map())}
         />
         <StatisticsPage

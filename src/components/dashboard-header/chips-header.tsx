@@ -17,7 +17,7 @@ const chipColors = {
 type ChipsHeaderProps = {
     groups: StatisticDataGroup[];
     selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
-    onClearChart: (chartId: StatisticDataGroup['id']) => void;
+    onDeleteChip: (chartId: StatisticDataGroup['id']) => void;
     onClearAll: () => void;
 };
 
@@ -30,7 +30,7 @@ function SelectedItemLabel({label, color}: Pick<StatisticDataItem, 'label' | 'co
     );
 }
 
-function ChipsHeader({groups, selectedItemsByChart, onClearChart, onClearAll}: ChipsHeaderProps) {
+function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: ChipsHeaderProps) {
     const {direction} = useTheme();
     const arrowIcon = direction === 'rtl' ? arrowLeftIcon : arrowRightIcon;
     const chips = [...selectedItemsByChart].flatMap(([chartId, selectedIds]) => {
@@ -82,7 +82,7 @@ function ChipsHeader({groups, selectedItemsByChart, onClearChart, onClearAll}: C
                         </Tooltip>
                     )}
                 </>}
-                onDelete={() => onClearChart(group.id)}
+                onDelete={() => onDeleteChip(group.id)}
             />
         )];
     });
