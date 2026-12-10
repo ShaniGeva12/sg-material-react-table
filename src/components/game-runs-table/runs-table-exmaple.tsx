@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
 import Stack from '@mui/material/Stack';
@@ -126,14 +127,13 @@ function RunsTableExample() {
       onSortingChange: setSorting,
       state: { sorting },
       rowVirtualizerInstanceRef, // optional
-      muiTableContainerProps: { sx: { maxHeight: '300px' } },
       rowVirtualizerOptions: { overscan: 5 }, // optionally customize the row virtualizer
   });
 
   //  TODO: consider styling the table
 
   return (
-    <>
+    <Box component="section" aria-label="Runs table">
         <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
             <Button onClick={resetRuns} sx={{ textTransform: 'none' }}>reset</Button>
             <Button
@@ -145,7 +145,7 @@ function RunsTableExample() {
             </Button>
         </Stack>
         <MaterialReactTable table={table} />
-    </>
+    </Box>
   )
 }
 

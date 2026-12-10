@@ -48,6 +48,8 @@ function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: C
                 sx={{
                     ...chipColors,
                     minWidth: 0,
+                    fontSize: 'var(--dashboard-control-font)',
+                    height: '2em',
                     '&:hover, &.Mui-focusVisible': {bgcolor: chipColors.bgcolor},
                     '& .MuiChip-icon': {
                         color: 'inherit',
@@ -58,6 +60,7 @@ function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: C
                     },
                     '& .MuiChip-deleteIcon': {
                         color: 'inherit',
+                        fontSize: '1.3em',
                         flexShrink: 0,
                         margin: 0,
                         marginInlineStart: '-4px',
@@ -66,8 +69,8 @@ function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: C
                     },
                 }}
                 icon={<Box component="span" aria-hidden sx={{
-                    width: 14,
-                    height: 14,
+                    width: '1em',
+                    height: '1em',
                     bgcolor: 'currentColor',
                     mask: `url("${getChartIcon(group.icon)}") center / contain no-repeat`,
                 }} />}
@@ -96,6 +99,7 @@ function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: C
                 onClick={onClearAll}
                 sx={{
                     ...chipColors,
+                    fontSize: 'var(--dashboard-control-font)',
                     textTransform: 'none',
                     '&:hover:not(.Mui-disabled)': {
                         color: chipColors.bgcolor,

@@ -11,8 +11,8 @@ import {getChartIcon} from './chart-icons.ts';
 const chartMargin = 4;
 
 const headerIconSx = {
-    width: 'clamp(12px, 7cqh, 20px)',
-    height: 'clamp(12px, 7cqh, 20px)',
+    width: 'clamp(12px, 7cqh, 26px)',
+    height: 'clamp(12px, 7cqh, 26px)',
     bgcolor: 'currentColor',
 };
 
@@ -41,6 +41,9 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                 containerType: 'size',
                 display: 'flex',
                 flexDirection: 'column',
+                '--legend-font-size': 'clamp(9px, 5.5cqh, 17px)',
+                '--legend-row-gap': 'clamp(2px, 1cqh, 5px)',
+                '--legend-footer-gap': 'clamp(3px, 2cqh, 8px)',
                 bgcolor: '#373C47',
                 color: '#b9b9b9',
             }}
@@ -66,7 +69,7 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                         )}
                     </>
                 )}
-                sx={{position: 'relative', bgcolor: '#414650', p: 'clamp(3px, 3cqh, 16px)', gap: 1, textAlign: 'start'}}
+                sx={{position: 'relative', bgcolor: '#414650', p: 'clamp(3px, 2.5cqh, 18px)', gap: 1, textAlign: 'start'}}
                 slotProps={{
                     avatar: {sx: {m: 0}},
                     action: {sx: {m: 0, alignSelf: 'center'}},
@@ -74,21 +77,21 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                         component: 'h2',
                         variant: 'h6',
                         color: 'inherit',
-                        sx: {fontSize: 'clamp(11px, 7cqh, 20px)', lineHeight: 1.2},
+                        sx: {fontSize: 'clamp(11px, 7.5cqh, 28px)', lineHeight: 1.2},
                     },
                 }}
             />
             <CardContent sx={{
                 flex: 1,
                 minHeight: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 'clamp(6px, 4cqh, 14px)',
-                p: 'clamp(4px, 3cqw, 12px)',
-                '&:last-child': {pb: 'clamp(4px, 3cqw, 12px)'},
+                display: 'grid',
+                gridTemplateRows: 'minmax(0, 1fr) auto',
+                gap: 'clamp(4px, 2.5cqh, 14px)',
+                p: 'clamp(4px, min(3cqw, 2.5cqh), 14px)',
+                '&:last-child': {pb: 'clamp(4px, min(3cqw, 2.5cqh), 14px)'},
             }}>
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 1, textAlign: 'start'}}>
-                    <Box sx={{width: 'min(38cqw, 34cqh)', aspectRatio: '1', flexShrink: 0}}>
+                    <Box sx={{width: 'min(38cqw, 48cqh)', height: '100%', flexShrink: 0}}>
                         <PieChart
                             title={group.title}
                             margin={chartMargin}
@@ -101,7 +104,7 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                             }]}
                         />
                     </Box>
-                    <Box component="p" sx={{fontSize: 'clamp(11px, 6cqh, 18px)', fontWeight: 600}}>
+                    <Box component="p" sx={{fontSize: 'clamp(11px, 6.5cqh, 24px)', fontWeight: 600, lineHeight: 1.2}}>
                         Total: {total.toLocaleString()}
                     </Box>
                 </Box>

@@ -5,7 +5,7 @@ import ChartDialog from './chart-dialog.tsx';
 import type {ChartItemSelection} from './chart-legend.tsx';
 import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 
-const cardGap = 'clamp(8px, 1.5vmin, 16px)';
+const cardGap = 'clamp(6px, 1.35vmin, 24px)';
 type StatisticsPageProps = {
     groups: StatisticDataGroup[];
     selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
@@ -47,15 +47,9 @@ function StatisticsPage({groups, selectedItemsByChart, onSelectItem}: Statistics
                 width: '100%',
                 flex: 1,
                 minHeight: 0,
-                p: 'clamp(4px, 1.5vmin, 16px)',
+                p: cardGap,
                 display: 'grid',
-                gridTemplateColumns: {
-                    xs: 'repeat(2, minmax(0, 1fr))',
-                    md: 'repeat(4, minmax(0, 1fr))',
-                },
-                '@media (min-width: 560px) and (orientation: landscape)': {
-                    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-                },
+                gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
                 gridAutoRows: 'minmax(0, 1fr)',
                 rowGap: cardGap,
                 columnGap: cardGap,

@@ -41,9 +41,12 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
             gridAutoFlow: 'column',
             listStyle: 'none',
             textAlign: 'start',
-            fontSize: 'clamp(8px, 5cqh, 12px)',
+            fontSize: showAllLabels ? 'clamp(10px, 4.3cqh, 17px)' : 'var(--legend-font-size)',
             lineHeight: 1.15,
-            gap: showAllLabels ? `clamp(4px, 2cqh, 12px) ${dialogColumnGap}` : '2px 8px',
+            gap: showAllLabels ? `clamp(3px, 1.2cqh, 10px) ${dialogColumnGap}` : 'var(--legend-row-gap)',
+            ...(!showAllLabels && {
+                minHeight: 'calc(6 * 1.15em + 5 * var(--legend-row-gap) + var(--legend-footer-gap))',
+            }),
             ...(showAllLabels && items.length > 1 && {
                 position: 'relative',
                 '&::before': {...columnDivider, gridColumn: '2 / 3'},
@@ -88,7 +91,7 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                 </Box>
             ))}
             {!showAllLabels && (
-                <Box component="li" sx={{display: 'flex', alignItems: 'center', gap: 1, mt: '6px'}}>
+                <Box component="li" sx={{display: 'flex', alignItems: 'center', gap: 1, mt: 'var(--legend-footer-gap)'}}>
                     {items.length > visibleItems.length && (onShowMore ? (
                         <Box
                             component="button"

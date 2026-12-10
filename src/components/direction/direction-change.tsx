@@ -12,7 +12,10 @@ function DirectionChange({isRtl, onToggle}: DirectionChangeProps) {
             variant="outlined"
             aria-pressed={isRtl}
             onClick={onToggle}
-            sx={{alignSelf: 'flex-start', mx: 2, mt: 1, textTransform: 'none'}}
+            sx={{
+                flexShrink: 0, marginInlineStart: 2, mt: 1,
+                fontSize: 'var(--dashboard-control-font)', textTransform: 'none',
+            }}
         >
             direction change
         </Button>

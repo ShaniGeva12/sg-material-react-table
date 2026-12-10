@@ -1,12 +1,12 @@
 import {useLayoutEffect, useState} from 'react';
 import {createTheme, ThemeProvider} from '@mui/material/styles';
 import './App.css'
-// import RunsTableExample from './components/runs-table-exmaple.tsx'
 import StatisticsPage from './components/statistics-board/statistics-page.tsx';
 import ChipsHeader from './components/dashboard-header/chips-header.tsx';
 import DirectionChange from './components/direction/direction-change.tsx';
 import {statisticsPageData} from './const/statistics-data.tsx';
 import type {StatisticDataGroup} from './types_interfaces/statistic-data-item.tsx';
+import RunsTableExample from "./components/game-runs-table/runs-table-exmaple.tsx";
 
 const chartGroups = Object.values(statisticsPageData);
 const directionThemes = {
@@ -56,22 +56,26 @@ function App() {
   return (
     <ThemeProvider theme={directionThemes[direction]}>
       <div className="app-container">
-        <DirectionChange
-          isRtl={direction === 'rtl'}
-          onToggle={() => setDirection((current) => current === 'ltr' ? 'rtl' : 'ltr')}
-        />
-        <ChipsHeader
-          groups={chartGroups}
-          selectedItemsByChart={selectedItemsByChart}
-          onDeleteChip={clearChartAndFollowingSelections}
-          onClearAll={() => setSelectedItemsByChart(new Map())}
-        />
-        <StatisticsPage
-          groups={chartGroups}
-          selectedItemsByChart={selectedItemsByChart}
-          onSelectItem={selectChartItem}
-        />
-        {/*<RunsTableExample />*/}
+        <div className="dashboard-container">
+          <div className="dashboard-controls">
+            <DirectionChange
+              isRtl={direction === 'rtl'}
+              onToggle={() => setDirection((current) => current === 'ltr' ? 'rtl' : 'ltr')}
+            />
+            <ChipsHeader
+              groups={chartGroups}
+              selectedItemsByChart={selectedItemsByChart}
+              onDeleteChip={clearChartAndFollowingSelections}
+              onClearAll={() => setSelectedItemsByChart(new Map())}
+            />
+          </div>
+          <StatisticsPage
+            groups={chartGroups}
+            selectedItemsByChart={selectedItemsByChart}
+            onSelectItem={selectChartItem}
+          />
+        </div>
+        <RunsTableExample />
       </div>
     </ThemeProvider>
   )
