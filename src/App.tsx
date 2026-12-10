@@ -1,15 +1,29 @@
-import {useState} from 'react';
+import {useLayoutEffect, useState} from 'react';
+import {createTheme, ThemeProvider} from '@mui/material/styles';
 import './App.css'
 // import RunsTableExample from './components/runs-table-exmaple.tsx'
 import StatisticsPage from './components/statistics-board/statistics-page.tsx';
 import ChipsHeader from './components/dashboard-header/chips-header.tsx';
+import DirectionChange from './components/direction/direction-change.tsx';
 import {statisticsPageData} from './const/statistics-data.tsx';
 import type {StatisticDataGroup} from './types_interfaces/statistic-data-item.tsx';
 
 const chartGroups = Object.values(statisticsPageData);
+const directionThemes = {
+  ltr: createTheme({direction: 'ltr'}),
+  rtl: createTheme({direction: 'rtl'}),
+};
 
 function App() {
+  const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
   const [selectedItemsByChart, setSelectedItemsByChart] = useState(new Map<StatisticDataGroup['id'], Set<string>>());
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previousDirection = root.dir;
+    root.dir = direction;
+    return () => { root.dir = previousDirection; };
+  }, [direction]);
 
   function selectChartItem(chartId: StatisticDataGroup['id'], itemId: string, multiSelect: boolean) {
     setSelectedItemsByChart((current) => {
@@ -40,20 +54,26 @@ function App() {
   }
 
   return (
-    <div className="app-container">
-      <ChipsHeader
-        groups={chartGroups}
-        selectedItemsByChart={selectedItemsByChart}
-        onClearChart={clearChartSelection}
-        onClearAll={() => setSelectedItemsByChart(new Map())}
-      />
-      <StatisticsPage
-        groups={chartGroups}
-        selectedItemsByChart={selectedItemsByChart}
-        onSelectItem={selectChartItem}
-      />
-      {/*<RunsTableExample />*/}
-    </div>
+    <ThemeProvider theme={directionThemes[direction]}>
+      <div className="app-container">
+        <DirectionChange
+          isRtl={direction === 'rtl'}
+          onToggle={() => setDirection((current) => current === 'ltr' ? 'rtl' : 'ltr')}
+        />
+        <ChipsHeader
+          groups={chartGroups}
+          selectedItemsByChart={selectedItemsByChart}
+          onClearChart={clearChartSelection}
+          onClearAll={() => setSelectedItemsByChart(new Map())}
+        />
+        <StatisticsPage
+          groups={chartGroups}
+          selectedItemsByChart={selectedItemsByChart}
+          onSelectItem={selectChartItem}
+        />
+        {/*<RunsTableExample />*/}
+      </div>
+    </ThemeProvider>
   )
 }
 

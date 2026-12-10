@@ -2,6 +2,9 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Tooltip from '@mui/material/Tooltip';
+import {useTheme} from '@mui/material/styles';
+import arrowLeftIcon from '../../assets/icons/arrow-left-long.svg';
+import arrowRightIcon from '../../assets/icons/arrow-right-long.svg';
 import type {StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
 import {getChartIcon} from '../statistics-board/chart-icons.ts';
 
@@ -28,6 +31,8 @@ function SelectedItemLabel({label, color}: Pick<StatisticDataItem, 'label' | 'co
 }
 
 function ChipsHeader({groups, selectedItemsByChart, onClearChart, onClearAll}: ChipsHeaderProps) {
+    const {direction} = useTheme();
+    const arrowIcon = direction === 'rtl' ? arrowLeftIcon : arrowRightIcon;
     const chips = [...selectedItemsByChart].flatMap(([chartId, selectedIds]) => {
         const group = groups.find(({id}) => id === chartId);
         if (!group) return [];
@@ -42,8 +47,23 @@ function ChipsHeader({groups, selectedItemsByChart, onClearChart, onClearAll}: C
                 variant="outlined"
                 sx={{
                     ...chipColors,
+                    minWidth: 0,
                     '&:hover, &.Mui-focusVisible': {bgcolor: chipColors.bgcolor},
-                    '& .MuiChip-icon, & .MuiChip-deleteIcon, & .MuiChip-deleteIcon:hover': {color: 'inherit'},
+                    '& .MuiChip-icon': {
+                        color: 'inherit',
+                        flexShrink: 0,
+                        margin: 0,
+                        marginInlineStart: '4px',
+                        marginInlineEnd: '-4px',
+                    },
+                    '& .MuiChip-deleteIcon': {
+                        color: 'inherit',
+                        flexShrink: 0,
+                        margin: 0,
+                        marginInlineStart: '-4px',
+                        marginInlineEnd: '4px',
+                        '&:hover': {color: 'inherit'},
+                    },
                 }}
                 icon={<Box component="span" aria-hidden sx={{
                     width: 14,
@@ -87,7 +107,20 @@ function ChipsHeader({groups, selectedItemsByChart, onClearChart, onClearAll}: C
             >
                 clear all
             </Button>
-            {chips}
+            {chips.map((chip, index) => (
+                <Box key={chip.key} sx={{display: 'flex', alignItems: 'center', gap: 1, maxWidth: '100%'}}>
+                    {index > 0 && (
+                        <Box component="span" aria-hidden sx={{
+                            width: 16,
+                            height: 16,
+                            flexShrink: 0,
+                            bgcolor: '#d3d3d3',
+                            mask: `url("${arrowIcon}") center / contain no-repeat`,
+                        }} />
+                    )}
+                    {chip}
+                </Box>
+            ))}
         </Box>
     );
 }
