@@ -15,7 +15,7 @@ const columnDivider = {
 
 export type ChartItemSelection = {
     selectedItemIds?: ReadonlySet<string>;
-    onToggleItem: (itemId: string) => void;
+    onSelectItem: (itemId: string, multiSelect: boolean) => void;
 };
 
 export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargin, selection}: {
@@ -59,7 +59,7 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                         component="button"
                         type="button"
                         aria-pressed={selection.selectedItemIds?.has(id) ?? false}
-                        onClick={() => selection.onToggleItem(id)}
+                        onClick={(event) => selection.onSelectItem(id, event.ctrlKey)}
                         sx={{
                             display: 'grid',
                             gridTemplateColumns: 'auto minmax(0, 1fr) auto auto',

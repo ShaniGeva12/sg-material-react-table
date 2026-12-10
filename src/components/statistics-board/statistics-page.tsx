@@ -9,10 +9,10 @@ const cardGap = 'clamp(8px, 1.5vmin, 16px)';
 type StatisticsPageProps = {
     groups: StatisticDataGroup[];
     selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
-    onToggleItem: (chartId: StatisticDataGroup['id'], itemId: string) => void;
+    onSelectItem: (chartId: StatisticDataGroup['id'], itemId: string, multiSelect: boolean) => void;
 };
 
-function StatisticsPage({groups, selectedItemsByChart, onToggleItem}: StatisticsPageProps) {
+function StatisticsPage({groups, selectedItemsByChart, onSelectItem}: StatisticsPageProps) {
     const gridRef = useRef<HTMLDivElement>(null);
     const [selectedChart, setSelectedChart] = useState<{group: StatisticDataGroup; width: number; height: number}>();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -20,7 +20,7 @@ function StatisticsPage({groups, selectedItemsByChart, onToggleItem}: Statistics
     function getSelection(chartId: StatisticDataGroup['id']): ChartItemSelection {
         return {
             selectedItemIds: selectedItemsByChart.get(chartId),
-            onToggleItem: (itemId) => onToggleItem(chartId, itemId),
+            onSelectItem: (itemId, multiSelect) => onSelectItem(chartId, itemId, multiSelect),
         };
     }
 

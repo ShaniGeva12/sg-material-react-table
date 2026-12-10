@@ -11,10 +11,16 @@ const chartGroups = Object.values(statisticsPageData);
 function App() {
   const [selectedItemsByChart, setSelectedItemsByChart] = useState(new Map<StatisticDataGroup['id'], Set<string>>());
 
-  function toggleChartItem(chartId: StatisticDataGroup['id'], itemId: string) {
+  function selectChartItem(chartId: StatisticDataGroup['id'], itemId: string, multiSelect: boolean) {
     setSelectedItemsByChart((current) => {
-      const selectedItems = new Set(current.get(chartId));
-      if (!selectedItems.delete(itemId)) selectedItems.add(itemId);
+      const previousItems = current.get(chartId);
+      const isSelected = previousItems?.has(itemId);
+      const selectedItems = new Set(multiSelect || isSelected ? previousItems : undefined);
+      if (isSelected) {
+        selectedItems.delete(itemId);
+      } else {
+        selectedItems.add(itemId);
+      }
       const next = new Map(current);
       if (selectedItems.size > 0) {
         next.set(chartId, selectedItems);
@@ -44,7 +50,7 @@ function App() {
       <StatisticsPage
         groups={chartGroups}
         selectedItemsByChart={selectedItemsByChart}
-        onToggleItem={toggleChartItem}
+        onSelectItem={selectChartItem}
       />
       {/*<RunsTableExample />*/}
     </div>
