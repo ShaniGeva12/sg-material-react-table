@@ -3,12 +3,31 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import {PieChart} from '@mui/x-charts/PieChart';
+import {useDrawingArea} from '@mui/x-charts/hooks';
 import expandIcon from '../../assets/icons/expand.svg';
 import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 import {ChartLegend, type ChartItemSelection} from './chart-legend.tsx';
 import {getChartIcon} from './chart-icons.ts';
 
 const chartMargin = 4;
+const chartBackground = '#373C47';
+const donutHolePercent = 55;
+
+function DialogPieCenter() {
+    const {left, top, width, height} = useDrawingArea();
+
+    return (
+        <circle
+            cx={left + width / 2}
+            cy={top + height / 2}
+            r={Math.min(width, height) / 2 * donutHolePercent / 100}
+            fill={chartBackground}
+            fillOpacity={0.4}
+            pointerEvents="none"
+            aria-hidden="true"
+        />
+    );
+}
 
 const headerIconSx = {
     width: 'clamp(12px, 7cqh, 26px)',
@@ -44,7 +63,7 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                 '--legend-font-size': 'clamp(9px, 5.5cqh, 17px)',
                 '--legend-row-gap': 'clamp(2px, 1cqh, 5px)',
                 '--legend-footer-gap': 'clamp(3px, 2cqh, 8px)',
-                bgcolor: '#373C47',
+                bgcolor: chartBackground,
                 color: '#b9b9b9',
             }}
         >
@@ -114,9 +133,11 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                             slotProps={{pieArc: {stroke: 'none'}}}
                             series={[{
                                 data: group.data,
-                                innerRadius: '60%',
+                                innerRadius: showAllLabels ? 0 : `${donutHolePercent}%`,
                             }]}
-                        />
+                        >
+                            {showAllLabels && <DialogPieCenter />}
+                        </PieChart>
                     </Box>
                     {!showAllLabels && (
                         <Box component="p" sx={{fontSize: 'clamp(11px, 6.5cqh, 24px)', fontWeight: 600, lineHeight: 1.2}}>
