@@ -13,10 +13,7 @@ import {getNextStatisticsRows, initialStatisticsRows, statisticsTableColumns, to
 import type {StatDetails} from "../../types_interfaces/statiatics-table-details.tsx";
 
 const batchSize = 2_000;
-const firstFetchDelay = 30_000;
 const fetchDuration = 5_000;
-const minBatchDelay = 10_000;
-const maxBatchDelay = 15_000;
 
 const columns: MRT_ColumnDef<StatDetails>[] = statisticsTableColumns;
 
@@ -26,48 +23,27 @@ function StatisticsTable() {
   const [sorting, setSorting] = useState<MRT_SortingState>([]);
   const [data, setData] = useState(initialStatisticsRows);
   const [isFetching, setIsFetching] = useState(false);
-  const [resetCount, setResetCount] = useState(0);
   const fetchTimer = useRef<number | undefined>(undefined);
-  const startPendingFetch = useRef<(() => void) | undefined>(undefined);
 
-    useEffect(() => {
-        let loadedCount = initialStatisticsRows.length;
+    useEffect(() => () => window.clearTimeout(fetchTimer.current), []);
 
-        function scheduleFetch(delay: number) {
-            startPendingFetch.current = startFetch;
-            fetchTimer.current = window.setTimeout(startFetch, delay);
-        }
+    function loadMoreRows() {
+        if (fetchTimer.current !== undefined || data.length >= totalStatisticsRows) return;
 
-        function startFetch() {
-            window.clearTimeout(fetchTimer.current);
-            startPendingFetch.current = undefined;
-            setIsFetching(true);
-            fetchTimer.current = window.setTimeout(() => {
-                const nextRows = getNextStatisticsRows(loadedCount, batchSize);
-                loadedCount += nextRows.length;
-                setData((currentRows) => [...currentRows, ...nextRows]);
-                setIsFetching(false);
-
-                if (loadedCount < totalStatisticsRows) {
-                    const delay = minBatchDelay + Math.random() * (maxBatchDelay - minBatchDelay);
-                    scheduleFetch(delay);
-                }
-            }, fetchDuration);
-        }
-
-        scheduleFetch(firstFetchDelay);
-        return () => {
-            window.clearTimeout(fetchTimer.current);
-            startPendingFetch.current = undefined;
-        };
-    }, [resetCount]);
+        setIsFetching(true);
+        fetchTimer.current = window.setTimeout(() => {
+            const nextRows = getNextStatisticsRows(data.length, batchSize);
+            setData((currentRows) => [...currentRows, ...nextRows]);
+            fetchTimer.current = undefined;
+            setIsFetching(false);
+        }, fetchDuration);
+    }
 
     function resetRows() {
         window.clearTimeout(fetchTimer.current);
-        startPendingFetch.current = undefined;
+        fetchTimer.current = undefined;
         setData(initialStatisticsRows);
         setIsFetching(false);
-        setResetCount((count) => count + 1);
     }
 
     useEffect(() => {
@@ -113,17 +89,17 @@ function StatisticsTable() {
 
   return (
     <Box component="section" aria-label="Statistics table">
-        <Stack direction="row" spacing={1} useFlexGap sx={{ mb: 2 }}>
+        <MaterialReactTable table={table} />
+        <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2 }}>
             <Button onClick={resetRows} sx={{ textTransform: 'none' }}>reset</Button>
             <Button
-                onClick={() => startPendingFetch.current?.()}
+                onClick={loadMoreRows}
                 disabled={isFetching || data.length >= totalStatisticsRows}
                 sx={{ textTransform: 'none' }}
             >
                 load more
             </Button>
         </Stack>
-        <MaterialReactTable table={table} />
     </Box>
   )
 }
