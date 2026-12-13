@@ -9,8 +9,8 @@ import {
     useMaterialReactTable,
     type MRT_ColumnDef, type MRT_SortingState, type MRT_RowVirtualizer,
 } from 'material-react-table';
-import type {RunDetails} from "../../types_interfaces/run-details.tsx";
 import {getNextRuns, initialRuns, totalRuns} from "../../const/runs-table-data.tsx";
+import type {StatDetails} from "../../types_interfaces/statiatics-table-details.tsx";
 
 const batchSize = 2_000;
 const firstFetchDelay = 30_000;
@@ -20,7 +20,7 @@ const maxBatchDelay = 15_000;
 
 function StatisticsTable() {
   //should be memoized or stable
-  const columns = useMemo<MRT_ColumnDef<RunDetails>[]>(
+  const columns = useMemo<MRT_ColumnDef<StatDetails>[]>(
       () => [
         {
           accessorKey: 'runId', // normal accessorKey
