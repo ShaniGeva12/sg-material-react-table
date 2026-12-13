@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -9,7 +9,7 @@ import {
     useMaterialReactTable,
     type MRT_ColumnDef, type MRT_SortingState, type MRT_RowVirtualizer,
 } from 'material-react-table';
-import {getNextRuns, initialRuns, totalRuns} from "../../const/runs-table-data.tsx";
+import {getNextStatisticsRows, initialStatisticsRows, statisticsTableColumns, totalStatisticsRows} from "../../const/statistics-table-data.tsx";
 import type {StatDetails} from "../../types_interfaces/statiatics-table-details.tsx";
 
 const batchSize = 2_000;
@@ -18,50 +18,20 @@ const fetchDuration = 5_000;
 const minBatchDelay = 10_000;
 const maxBatchDelay = 15_000;
 
-function StatisticsTable() {
-  //should be memoized or stable
-  const columns = useMemo<MRT_ColumnDef<StatDetails>[]>(
-      () => [
-        {
-          accessorKey: 'runId', // normal accessorKey
-          header: 'Run ID',
-          size: 100,
-        },
-        {
-          accessorKey: 'versionName',
-          header: 'Version Name',
-          size: 150,
-        },
-        {
-          accessorKey: 'exerciseName',
-          header: 'Exercise Name',
-          size: 150,
-        },
-        {
-          accessorKey: 'user.name', // access nested data with dot notation
-          header: 'User Name',
-          size: 150,
-        },
-        {
-          accessorKey: 'user.email', // access nested data with dot notation
-          header: 'User Email',
-          size: 150,
-        },
-      ],
-      [],
-  );
+const columns: MRT_ColumnDef<StatDetails>[] = statisticsTableColumns;
 
+function StatisticsTable() {
   //optionally access the underlying virtualizer instance
   const rowVirtualizerInstanceRef = useRef<MRT_RowVirtualizer>(null);
   const [sorting, setSorting] = useState<MRT_SortingState>([]);
-  const [data, setData] = useState(initialRuns);
+  const [data, setData] = useState(initialStatisticsRows);
   const [isFetching, setIsFetching] = useState(false);
   const [resetCount, setResetCount] = useState(0);
   const fetchTimer = useRef<number | undefined>(undefined);
   const startPendingFetch = useRef<(() => void) | undefined>(undefined);
 
     useEffect(() => {
-        let loadedCount = initialRuns.length;
+        let loadedCount = initialStatisticsRows.length;
 
         function scheduleFetch(delay: number) {
             startPendingFetch.current = startFetch;
@@ -73,12 +43,12 @@ function StatisticsTable() {
             startPendingFetch.current = undefined;
             setIsFetching(true);
             fetchTimer.current = window.setTimeout(() => {
-                const nextRuns = getNextRuns(loadedCount, batchSize);
-                loadedCount += nextRuns.length;
-                setData((currentRuns) => [...currentRuns, ...nextRuns]);
+                const nextRows = getNextStatisticsRows(loadedCount, batchSize);
+                loadedCount += nextRows.length;
+                setData((currentRows) => [...currentRows, ...nextRows]);
                 setIsFetching(false);
 
-                if (loadedCount < totalRuns) {
+                if (loadedCount < totalStatisticsRows) {
                     const delay = minBatchDelay + Math.random() * (maxBatchDelay - minBatchDelay);
                     scheduleFetch(delay);
                 }
@@ -92,10 +62,10 @@ function StatisticsTable() {
         };
     }, [resetCount]);
 
-    function resetRuns() {
+    function resetRows() {
         window.clearTimeout(fetchTimer.current);
         startPendingFetch.current = undefined;
-        setData(initialRuns);
+        setData(initialStatisticsRows);
         setIsFetching(false);
         setResetCount((count) => count + 1);
     }
@@ -111,12 +81,13 @@ function StatisticsTable() {
 
   const table = useMaterialReactTable({
       columns,
+      getRowId: (row) => String(row.id),
       data, // data must be memoized or stable (useState, useMemo, defined outside of this component, etc.)
       enableBottomToolbar: isFetching,
       renderBottomToolbar: () => (
           <>
-              <LinearProgress aria-labelledby="runs-loading-message" />
-              <Typography id="runs-loading-message" variant="body2" align="center" sx={{ py: 1 }}>
+              <LinearProgress aria-labelledby="statistics-loading-message" />
+              <Typography id="statistics-loading-message" variant="body2" align="center" sx={{ py: 1 }}>
                   טוען עוד נתונים
               </Typography>
           </>
@@ -124,6 +95,14 @@ function StatisticsTable() {
       enablePagination: false,
       enableGlobalFilterModes: true,
       enableRowVirtualization: true,
+      muiTableBodyCellProps: {
+          align: 'inherit',
+          sx: {textAlign: 'start', justifyContent: 'flex-start'},
+      },
+      muiTableHeadCellProps: {
+          align: 'inherit',
+          sx: {textAlign: 'start'},
+      },
       onSortingChange: setSorting,
       state: { sorting },
       rowVirtualizerInstanceRef, // optional
@@ -133,12 +112,12 @@ function StatisticsTable() {
   //  TODO: consider styling the table
 
   return (
-    <Box component="section" aria-label="Runs table">
-        <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-            <Button onClick={resetRuns} sx={{ textTransform: 'none' }}>reset</Button>
+    <Box component="section" aria-label="Statistics table">
+        <Stack direction="row" spacing={1} useFlexGap sx={{ mb: 2 }}>
+            <Button onClick={resetRows} sx={{ textTransform: 'none' }}>reset</Button>
             <Button
                 onClick={() => startPendingFetch.current?.()}
-                disabled={isFetching || data.length >= totalRuns}
+                disabled={isFetching || data.length >= totalStatisticsRows}
                 sx={{ textTransform: 'none' }}
             >
                 load more

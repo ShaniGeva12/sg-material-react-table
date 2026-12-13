@@ -1,14 +1,5 @@
-export type StatDetails = {
-    runId: number;
-    startTime: Date;
-    endTime: Date;
-    versionName: string;
-    netId: number;
-    exerciseName: string;
-    user?: statUser;
-};
+﻿import type {StatisticsData} from './statistic-data-item.tsx';
 
-export type statUser = {
-  name: string;
-  email: string;
+export type StatDetails = Record<keyof StatisticsData, string> & {
+    id: number;
 };

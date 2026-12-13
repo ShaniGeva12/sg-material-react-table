@@ -1,114 +1,40 @@
-import type {StatDetails} from "../types_interfaces/statiatics-table-details.tsx";
+﻿import {statisticsPageData} from './statistics-data.tsx';
+import type {StatisticsData} from '../types_interfaces/statistic-data-item.tsx';
+import type {StatDetails} from '../types_interfaces/statiatics-table-details.tsx';
 
-const sampleStatisticsTableData = [
-    {
-        runId: 0,
-        startTime: new Date(),
-        endTime: new Date(),
-        versionName: '1-version',
-        netId: 1,
-        exerciseName: 'First Exercise',
-        user: {
-            // nested data is ok, see accessorKeys in ColumnDef
-            name: 'Shani',
-            email: 'shani@mymail.com',
-        }
-    },
-    {
-        runId: 1,
-        startTime: new Date(),
-        endTime: new Date(),
-        versionName: '2-version',
-        netId: 1,
-        exerciseName: 'Second Exercise',
-        user: {
-            name: 'Mikky',
-            email: 'Mikky@mymail.com',
-        }
-    },
-    {
-        runId: 2,
-        startTime: new Date(),
-        endTime: new Date(),
-        versionName: '3-version',
-        netId: 2,
-        exerciseName: 'Third Exercise',
-        user: {
-            name: 'Ronni',
-            email: 'ronni@mymail.com',
-        }
-    },
-] satisfies StatDetails[];
+const initialRowCount = 1_000;
+export const totalStatisticsRows = 200_000;
 
-const firstNames = [
-    'Noa', 'Eitan', 'Yael', 'Daniel', 'Tamar', 'Itay', 'Maya', 'Omer', 'Dana', 'Amit',
-    'Michal', 'Lior', 'Adi', 'Ariel', 'Noga', 'Yonatan', 'Avital', 'Idan', 'Shira', 'Yuval',
-    'Emily', 'James', 'Olivia', 'Benjamin', 'Emma', 'William', 'Amelia', 'Henry', 'Sophia', 'Lucas',
-    'Charlotte', 'Ethan', 'Abigail', 'Jack', 'Grace', 'Samuel', 'Natalie', 'Noah', 'Hannah', 'Michael',
-];
+const groupKeys = Object.keys(statisticsPageData) as (keyof StatisticsData)[];
 
-const lastNames = [
-    'Cohen', 'Levi', 'Mizrahi', 'Peretz', 'Biton', 'Friedman', 'Shapiro', 'Katz',
-    'Dayan', 'Asulin', 'Ohayon', 'Golan', 'Barak', 'Smith', 'Johnson', 'Williams', 'Brown',
-    'Jones', 'Garcia', 'Miller', 'Davis', 'Wilson', 'Anderson', 'Taylor', 'Thomas',
-];
+export const statisticsTableColumns = groupKeys.map((key) => ({
+    accessorKey: key,
+    header: statisticsPageData[key].title,
+}));
 
-const middleInitialLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const nameCombinationCount = firstNames.length * lastNames.length;
-const initialRunCount = 1_000;
-export const totalRuns = 200_000;
-const maxVersion = 300;
-const highestRepeatableVersion = 290;
-const initialGeneratedVersions = Array.from({length: initialRunCount - sampleStatisticsTableData.length}, (_, index) => {
-    const version = sampleStatisticsTableData.length + index + 1;
-    return version <= maxVersion ? version : Math.floor(Math.random() * highestRepeatableVersion) + 1;
+const samplingGroups = groupKeys.map((key) => {
+    let total = 0;
+    const choices = statisticsPageData[key].data.map(({label, value}) => {
+        total += value;
+        return {label, upperBound: total};
+    });
+    return {key, choices, total};
 });
 
-for (let index = initialGeneratedVersions.length - 1; index > 0; index--) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [initialGeneratedVersions[index], initialGeneratedVersions[swapIndex]] = [
-        initialGeneratedVersions[swapIndex], initialGeneratedVersions[index],
-    ];
-}
-
-const firstGeneratedRunId = Math.max(...sampleStatisticsTableData.map(({runId}) => runId)) + 1;
-const lastSampleEndTime = sampleStatisticsTableData[sampleStatisticsTableData.length - 1].endTime.getTime();
-const minuteInMs = 60_000;
-
-function generateStatistics(startIndex: number, count: number): StatDetails[] {
+function generateStatisticsRows(startId: number, count: number): StatDetails[] {
     return Array.from({length: count}, (_, offset) => {
-        const index = startIndex + offset;
-        const version = initialGeneratedVersions[index] ?? Math.floor(Math.random() * highestRepeatableVersion) + 1;
-        const sample = sampleStatisticsTableData[index % sampleStatisticsTableData.length];
-        const endTime = lastSampleEndTime - (index + 1) * minuteInMs;
-        const firstName = firstNames[index % firstNames.length];
-        const lastName = lastNames[Math.floor(index / firstNames.length) % lastNames.length];
-        const middleInitialIndex = Math.floor(index / nameCombinationCount) - 1;
-        const middleInitials = middleInitialIndex < 0 ? [] : [
-            middleInitialLetters[Math.floor(middleInitialIndex / middleInitialLetters.length)],
-            middleInitialLetters[middleInitialIndex % middleInitialLetters.length],
-        ];
-        const nameParts = [firstName, ...middleInitials, lastName];
+        const details = Object.fromEntries(samplingGroups.map(({key, choices, total}) => {
+            const sample = Math.random() * total;
+            const choice = choices.find(({upperBound}) => sample < upperBound);
+            return [key, choice?.label ?? choices[0]?.label ?? ''];
+        })) as Record<keyof StatisticsData, string>;
 
-        return {
-            ...sample,
-            runId: firstGeneratedRunId + index,
-            startTime: new Date(endTime - (index % 5 + 1) * minuteInMs),
-            endTime: new Date(endTime),
-            versionName: `${version}-version`,
-            user: {
-                name: nameParts.join(' '),
-                email: `${nameParts.join('.').toLowerCase()}@example.com`,
-            },
-        };
+        return {id: startId + offset, ...details};
     });
 }
 
-export const initialRuns: StatDetails[] = [
-    ...sampleStatisticsTableData,
-    ...generateStatistics(0, initialRunCount - sampleStatisticsTableData.length),
-];
+export const initialStatisticsRows = generateStatisticsRows(0, initialRowCount);
 
-export function getNextRuns(loadedCount: number, batchSize: number): StatDetails[] {
-    return generateStatistics(loadedCount - sampleStatisticsTableData.length, Math.min(batchSize, totalRuns - loadedCount));
+export function getNextStatisticsRows(loadedCount: number, batchSize: number): StatDetails[] {
+    return generateStatisticsRows(loadedCount, Math.min(batchSize, totalStatisticsRows - loadedCount));
 }
