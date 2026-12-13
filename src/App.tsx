@@ -6,7 +6,7 @@ import ChipsHeader from './components/dashboard-header/chips-header.tsx';
 import DirectionChange from './components/direction/direction-change.tsx';
 import {statisticsPageData} from './const/statistics-data.tsx';
 import type {StatisticDataGroup} from './types_interfaces/statistic-data-item.tsx';
-import RunsTableExample from "./components/game-runs-table/runs-table-exmaple.tsx";
+import StatisticsTable from "./components/statistics-table/statistics-table.tsx";
 
 const chartGroups = Object.values(statisticsPageData);
 const directionThemes = {
@@ -75,7 +75,7 @@ function App() {
             onSelectItem={selectChartItem}
           />
         </div>
-        <RunsTableExample />
+        <StatisticsTable />
       </div>
     </ThemeProvider>
   )
