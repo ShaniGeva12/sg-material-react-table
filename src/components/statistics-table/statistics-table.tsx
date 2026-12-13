@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -9,7 +9,8 @@ import {
     useMaterialReactTable,
     type MRT_ColumnDef, type MRT_SortingState, type MRT_RowVirtualizer,
 } from 'material-react-table';
-import {getNextStatisticsRows, initialStatisticsRows, statisticsTableColumns, totalStatisticsRows} from "../../const/statistics-table-data.tsx";
+import {filterStatisticsRows, getNextStatisticsRows, initialStatisticsRows, statisticsTableColumns, totalStatisticsRows} from "../../const/statistics-table-data.tsx";
+import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 import type {StatDetails} from "../../types_interfaces/statiatics-table-details.tsx";
 
 const batchSize = 2_000;
@@ -17,11 +18,14 @@ const fetchDuration = 5_000;
 
 const columns: MRT_ColumnDef<StatDetails>[] = statisticsTableColumns;
 
-function StatisticsTable() {
+function StatisticsTable({selectedItemsByChart}: {
+    selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
+}) {
   //optionally access the underlying virtualizer instance
   const rowVirtualizerInstanceRef = useRef<MRT_RowVirtualizer>(null);
   const [sorting, setSorting] = useState<MRT_SortingState>([]);
   const [data, setData] = useState(initialStatisticsRows);
+  const filteredRows = useMemo(() => filterStatisticsRows(data, selectedItemsByChart), [data, selectedItemsByChart]);
   const [isFetching, setIsFetching] = useState(false);
   const fetchTimer = useRef<number | undefined>(undefined);
 
@@ -47,18 +51,18 @@ function StatisticsTable() {
     }
 
     useEffect(() => {
-        //scroll to the top of the table when the sorting changes
+        // Return to the first row when sorting or chart selections change.
         try {
             rowVirtualizerInstanceRef.current?.scrollToIndex?.(0);
         } catch (error) {
             console.error(error);
         }
-    }, [sorting]);
+    }, [sorting, selectedItemsByChart]);
 
   const table = useMaterialReactTable({
       columns,
       getRowId: (row) => String(row.id),
-      data, // data must be memoized or stable (useState, useMemo, defined outside of this component, etc.)
+      data: filteredRows,
       enableBottomToolbar: isFetching,
       renderBottomToolbar: () => (
           <>

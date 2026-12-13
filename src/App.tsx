@@ -75,7 +75,7 @@ function App() {
             onSelectItem={selectChartItem}
           />
         </div>
-        <StatisticsTable />
+        <StatisticsTable selectedItemsByChart={selectedItemsByChart} />
       </div>
     </ThemeProvider>
   )

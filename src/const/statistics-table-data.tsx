@@ -1,5 +1,5 @@
 ﻿import {statisticsPageData} from './statistics-data.tsx';
-import type {StatisticsData} from '../types_interfaces/statistic-data-item.tsx';
+import type {StatisticDataGroup, StatisticsData} from '../types_interfaces/statistic-data-item.tsx';
 import type {StatDetails} from '../types_interfaces/statiatics-table-details.tsx';
 
 const initialRowCount = 1_000;
@@ -11,6 +11,24 @@ export const statisticsTableColumns = groupKeys.map((key) => ({
     accessorKey: key,
     header: statisticsPageData[key].title,
 }));
+
+export function filterStatisticsRows(
+    rows: StatDetails[],
+    selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>,
+): StatDetails[] {
+    const filters = groupKeys.flatMap((key) => {
+        const group = statisticsPageData[key];
+        const selectedIds = selectedItemsByChart.get(group.id);
+        if (!selectedIds?.size) return [];
+
+        const labels = new Set(group.data.filter(({id}) => selectedIds.has(id)).map(({label}) => label));
+        return [{key, labels}];
+    });
+
+    return filters.length === 0 ? rows : rows.filter((row) =>
+        filters.every(({key, labels}) => labels.has(row[key])),
+    );
+}
 
 const samplingGroups = groupKeys.map((key) => {
     let total = 0;
