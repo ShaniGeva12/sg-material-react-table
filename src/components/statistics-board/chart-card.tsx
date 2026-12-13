@@ -85,13 +85,27 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                 flex: 1,
                 minHeight: 0,
                 display: 'grid',
-                gridTemplateRows: 'minmax(0, 1fr) auto',
+                ...(showAllLabels ? {
+                    gridTemplateColumns: 'min(22cqw, 42cqh) minmax(0, 1fr)',
+                    gridTemplateRows: 'minmax(0, 1fr)',
+                    alignItems: 'start',
+                } : {
+                    gridTemplateRows: 'minmax(0, 1fr) auto',
+                }),
                 gap: 'clamp(4px, 2.5cqh, 14px)',
                 p: 'clamp(4px, min(3cqw, 2.5cqh), 14px)',
                 '&:last-child': {pb: 'clamp(4px, min(3cqw, 2.5cqh), 14px)'},
             }}>
-                <Box sx={{display: 'flex', alignItems: 'center', gap: 1, textAlign: 'start'}}>
-                    <Box sx={{width: 'min(38cqw, 48cqh)', height: '100%', flexShrink: 0}}>
+                <Box sx={{
+                    display: 'flex',
+                    flexDirection: showAllLabels ? 'column' : 'row',
+                    alignItems: showAllLabels ? 'start' : 'center',
+                    gap: 1,
+                    textAlign: 'start',
+                }}>
+                    <Box sx={showAllLabels ? {width: '100%', aspectRatio: '1'} : {
+                        width: 'min(38cqw, 48cqh)', height: '100%', flexShrink: 0,
+                    }}>
                         <PieChart
                             title={group.title}
                             margin={chartMargin}
@@ -104,9 +118,11 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                             }]}
                         />
                     </Box>
-                    <Box component="p" sx={{fontSize: 'clamp(11px, 6.5cqh, 24px)', fontWeight: 600, lineHeight: 1.2}}>
-                        Total: {total.toLocaleString()}
-                    </Box>
+                    {!showAllLabels && (
+                        <Box component="p" sx={{fontSize: 'clamp(11px, 6.5cqh, 24px)', fontWeight: 600, lineHeight: 1.2}}>
+                            Total: {total.toLocaleString()}
+                        </Box>
+                    )}
                 </Box>
                 <ChartLegend
                     selection={selection}

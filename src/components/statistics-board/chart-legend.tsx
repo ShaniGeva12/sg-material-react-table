@@ -2,16 +2,6 @@ import type {StatisticDataItem} from "../../types_interfaces/statistic-data-item
 import Box from "@mui/material/Box";
 
 const percentageFormatter = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});
-const dialogColumnGap = 'clamp(10px, 4cqw, 24px)';
-const columnDivider = {
-    content: '""',
-    position: 'absolute',
-    gridRow: '1 / -1',
-    insetBlock: 0,
-    insetInlineStart: `calc(${dialogColumnGap} / -2)`,
-    width: '1px',
-    bgcolor: 'rgba(185, 185, 185, 0.3)',
-};
 
 export type ChartItemSelection = {
     selectedItemIds?: ReadonlySet<string>;
@@ -29,28 +19,26 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
     const visibleItemCount = 5;
     const sortedItems = [...items].sort((first, second) => second.value - first.value);
     const visibleItems = showAllLabels ? sortedItems : sortedItems.slice(0, visibleItemCount);
-    const columnCount = items.length > 10 ? 3 : 2;
-    const rowCount = Math.ceil(items.length / columnCount);
 
     return (
         <Box component="ul" aria-label="Chart legend" sx={{
-            display: showAllLabels ? 'grid' : 'flex',
-            flexDirection: 'column',
-            gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
-            gridTemplateRows: rowCount ? `repeat(${rowCount}, auto)` : 'none',
-            gridAutoFlow: 'column',
             listStyle: 'none',
             textAlign: 'start',
             fontSize: showAllLabels ? 'clamp(10px, 4.3cqh, 17px)' : 'var(--legend-font-size)',
             lineHeight: 1.15,
-            gap: showAllLabels ? `clamp(3px, 1.2cqh, 10px) ${dialogColumnGap}` : 'var(--legend-row-gap)',
-            ...(!showAllLabels && {
+            ...(showAllLabels ? {
+                alignSelf: 'stretch',
+                minHeight: 0,
+                columnFill: 'auto',
+                columnWidth: 'clamp(100px, 24cqw, 180px)',
+                columnGap: 'clamp(10px, 4cqw, 24px)',
+                columnRule: '1px solid rgba(185, 185, 185, 0.3)',
+                '& > li': {breakInside: 'avoid', marginBlockEnd: 'clamp(3px, 1.2cqh, 10px)'},
+            } : {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'var(--legend-row-gap)',
                 minHeight: 'calc(6 * 1.15em + 5 * var(--legend-row-gap) + var(--legend-footer-gap))',
-            }),
-            ...(showAllLabels && items.length > 1 && {
-                position: 'relative',
-                '&::before': {...columnDivider, gridColumn: '2 / 3'},
-                ...(columnCount === 3 && {'&::after': {...columnDivider, gridColumn: '3 / 4'}}),
             }),
             m: 0,
             p: 0,
@@ -69,7 +57,10 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                             alignItems: 'center',
                             gap: 0.5,
                             width: '100%',
+                            boxSizing: 'border-box',
                             p: 0,
+                            paddingInline: showAllLabels ? '4px' : 0,
+                            paddingBlock: showAllLabels ? '2px' : 0,
                             border: 0,
                             bgcolor: 'transparent',
                             color: 'inherit',
@@ -77,11 +68,21 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                             textAlign: 'start',
                             cursor: 'pointer',
                             fontVariantNumeric: 'tabular-nums',
-                            '&[aria-pressed="true"]': {color: '#fff', fontWeight: 700},
+                            '&[aria-pressed="true"]': {
+                                color: '#fff',
+                                fontWeight: 700,
+                                ...(showAllLabels && {
+                                    bgcolor: 'rgba(34, 37, 45, 0.7)',
+                                    '& .chart-legend-swatch': {outline: '1px solid #fff', outlineOffset: '1px'},
+                                }),
+                            },
                             '&:focus-visible': {outline: '2px solid #90caf9', outlineOffset: '-2px'},
                         }}
                     >
-                        <Box component="span" aria-hidden sx={{width: '0.75em', height: '0.75em', flexShrink: 0, bgcolor: color}} />
+                        <Box component="span" aria-hidden className="chart-legend-swatch" sx={{
+                            width: '0.75em', height: '0.75em', flexShrink: 0, bgcolor: color,
+                            margin: showAllLabels ? '2px' : 0,
+                        }} />
                         <Box component="span" sx={{overflowWrap: 'anywhere'}}>{label}</Box>
                         <Box component="span" sx={{whiteSpace: 'nowrap'}}>{value.toLocaleString()}</Box>
                         <Box component="span" sx={{width: '6ch', textAlign: 'end', whiteSpace: 'nowrap'}}>
