@@ -25,7 +25,7 @@ function SelectedItemLabel({label, color}: Pick<StatisticDataItem, 'label' | 'co
     return (
         <Box component="span" sx={{display: 'inline-flex', alignItems: 'center', gap: 0.5, verticalAlign: 'middle'}}>
             <Box component="span" aria-hidden sx={{width: 8, height: 8, flexShrink: 0, bgcolor: color}} />
-            {label}
+            <bdi>{label}</bdi>
         </Box>
     );
 }
@@ -45,12 +45,14 @@ function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: C
                 key={group.id}
                 size="small"
                 variant="outlined"
+                dir={direction}
                 sx={{
                     ...chipColors,
                     minWidth: 0,
                     fontSize: 'var(--dashboard-control-font)',
                     height: '2em',
                     '&:hover, &.Mui-focusVisible': {bgcolor: chipColors.bgcolor},
+                    '& .MuiChip-label': {display: 'flex', alignItems: 'center', gap: 0.5},
                     '& .MuiChip-icon': {
                         color: 'inherit',
                         flexShrink: 0,
@@ -75,13 +77,15 @@ function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: C
                     mask: `url("${getChartIcon(group.icon)}") center / contain no-repeat`,
                 }} />}
                 label={<>
-                    {group.title} / {items.length === 1 ? <SelectedItemLabel {...items[0]} /> : (
+                    <bdi>{group.title}</bdi>
+                    <span>/</span>
+                    {items.length === 1 ? <SelectedItemLabel {...items[0]} /> : (
                         <Tooltip describeChild title={
                             <Box component="ul" sx={{m: 0, p: 0, listStyle: 'none'}}>
                                 {items.map((item) => <li key={item.id}><SelectedItemLabel {...item} /></li>)}
                             </Box>
                         }>
-                            <Box component="span" tabIndex={0}>{items.length} selected</Box>
+                            <Box component="bdi" tabIndex={0}>{items.length} selected</Box>
                         </Tooltip>
                     )}
                 </>}
