@@ -1,7 +1,7 @@
 import {useLayoutEffect, useState} from 'react';
 import {createTheme, ThemeProvider} from '@mui/material/styles';
 import './App.css'
-import StatisticsPage from './components/statistics-board/statistics-page.tsx';
+import StatsFilterChartsBoard from './components/statistics-board/stats-filter-charts-board.tsx';
 import ChipsHeader from './components/dashboard-header/chips-header.tsx';
 import DirectionChange from './components/direction/direction-change.tsx';
 import {statisticsPageData} from './const/statistics-data.tsx';
@@ -69,7 +69,7 @@ function App() {
               onClearAll={() => setSelectedItemsByChart(new Map())}
             />
           </div>
-          <StatisticsPage
+          <StatsFilterChartsBoard
             groups={chartGroups}
             selectedItemsByChart={selectedItemsByChart}
             onSelectItem={selectChartItem}

@@ -12,7 +12,7 @@ type StatisticsPageProps = {
     onSelectItem: (chartId: StatisticDataGroup['id'], itemId: string, multiSelect: boolean) => void;
 };
 
-function StatisticsPage({groups, selectedItemsByChart, onSelectItem}: StatisticsPageProps) {
+function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem}: StatisticsPageProps) {
     const gridRef = useRef<HTMLDivElement>(null);
     const [selectedChart, setSelectedChart] = useState<{group: StatisticDataGroup; width: number; height: number}>();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -76,4 +76,4 @@ function StatisticsPage({groups, selectedItemsByChart, onSelectItem}: Statistics
     );
 }
 
-export default StatisticsPage;
+export default StatsFilterChartsBoard;
