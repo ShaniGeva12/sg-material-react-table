@@ -88,6 +88,22 @@ export const wizardsStatusData: StatisticDataItem[] = [
     {id: 'conjurer', label: 'Conjurer', value: 10, color: '#c27b1a'},
 ];
 
+const userLevelStatusData: StatisticDataItem[] = [
+    {id: 'level-1-10', label: 'Level 1–10', value: 36, color: '#16856c'},
+    {id: 'level-11-20', label: 'Level 11–20', value: 27, color: '#3478c6'},
+    {id: 'level-21-30', label: 'Level 21–30', value: 19, color: '#8054b3'},
+    {id: 'level-31-40', label: 'Level 31–40', value: 12, color: '#cf525d'},
+    {id: 'level-41-plus', label: 'Level 41+', value: 6, color: '#c27b1a'},
+];
+
+const userKillStatusData: StatisticDataItem[] = [
+    {id: 'kills-0', label: '0 kills', value: 14, color: '#16856c'},
+    {id: 'kills-1-4', label: '1–4 kills', value: 34, color: '#3478c6'},
+    {id: 'kills-5-9', label: '5–9 kills', value: 26, color: '#8054b3'},
+    {id: 'kills-10-19', label: '10–19 kills', value: 17, color: '#cf525d'},
+    {id: 'kills-20-plus', label: '20+ kills', value: 9, color: '#c27b1a'},
+];
+
 export const statisticsPageData: StatisticsData = {
     countries: {
         id: 0,
@@ -136,5 +152,17 @@ export const statisticsPageData: StatisticsData = {
         title: 'Wizards',
         icon: 'hat-wizard',
         data: wizardsStatusData,
+    },
+    userLevel: {
+        id: 8,
+        title: 'User Level',
+        icon: 'chart-simple',
+        data: userLevelStatusData,
+    },
+    userKill: {
+        id: 9,
+        title: 'User Kill',
+        icon: 'crosshairs',
+        data: userKillStatusData,
     },
 };
