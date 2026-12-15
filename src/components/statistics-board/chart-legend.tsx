@@ -1,3 +1,4 @@
+import {useLayoutEffect, useRef, useState} from 'react';
 import type {StatisticDataItem} from "../../types_interfaces/statistic-data-item.tsx";
 import Box from "@mui/material/Box";
 
@@ -19,9 +20,27 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
     const visibleItemCount = 5;
     const sortedItems = [...items].sort((first, second) => second.value - first.value);
     const visibleItems = showAllLabels ? sortedItems : sortedItems.slice(0, visibleItemCount);
+    const legendRef = useRef<HTMLUListElement>(null);
+    const [columnCount, setColumnCount] = useState(1);
+
+    useLayoutEffect(() => {
+        const legend = legendRef.current;
+        const firstRow = legend?.firstElementChild;
+        if (!showAllLabels || !legend || !firstRow) return;
+
+        const observer = new ResizeObserver(() => {
+            const rowHeight = firstRow.getBoundingClientRect().height;
+            const rowGap = Number.parseFloat(getComputedStyle(firstRow).marginBlockEnd);
+            const rowsPerColumn = Math.max(1, Math.floor((legend.clientHeight + rowGap) / (rowHeight + rowGap)));
+            setColumnCount(Math.ceil(items.length / rowsPerColumn));
+        });
+        observer.observe(legend);
+        observer.observe(firstRow);
+        return () => observer.disconnect();
+    }, [items.length, showAllLabels]);
 
     return (
-        <Box component="ul" aria-label="Chart legend" sx={{
+        <Box component="ul" ref={legendRef} aria-label="Chart legend" sx={{
             listStyle: 'none',
             textAlign: 'start',
             fontSize: showAllLabels ? 'clamp(10px, 4.3cqh, 17px)' : 'var(--legend-font-size)',
@@ -30,7 +49,7 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                 alignSelf: 'stretch',
                 minHeight: 0,
                 columnFill: 'auto',
-                columnWidth: 'clamp(100px, 24cqw, 180px)',
+                columnCount,
                 columnGap: 'clamp(10px, 4cqw, 24px)',
                 columnRule: '1px solid rgba(185, 185, 185, 0.3)',
                 '& > li': {breakInside: 'avoid', marginBlockEnd: 'clamp(3px, 1.2cqh, 10px)'},
@@ -83,7 +102,9 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                             width: '0.75em', height: '0.75em', flexShrink: 0, bgcolor: color,
                             margin: showAllLabels ? '2px' : 0,
                         }} />
-                        <Box component="span" sx={{overflowWrap: 'anywhere'}}>{label}</Box>
+                        <Box component="span" title={showAllLabels ? label : undefined} sx={showAllLabels ? {
+                            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                        } : {overflowWrap: 'anywhere'}}>{label}</Box>
                         <Box component="span" sx={{whiteSpace: 'nowrap'}}>{value.toLocaleString()}</Box>
                         <Box component="span" sx={{width: '6ch', textAlign: 'end', whiteSpace: 'nowrap'}}>
                             {percentageFormatter.format(total === 0 ? 0 : value / total)}
