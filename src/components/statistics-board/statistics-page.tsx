@@ -49,7 +49,7 @@ function StatisticsPage({groups, selectedItemsByChart, onSelectItem}: Statistics
                 minHeight: 0,
                 p: cardGap,
                 display: 'grid',
-                gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
                 gridAutoRows: 'minmax(0, 1fr)',
                 rowGap: cardGap,
                 columnGap: cardGap,
