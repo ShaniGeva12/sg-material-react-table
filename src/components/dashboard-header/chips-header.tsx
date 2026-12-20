@@ -83,7 +83,7 @@ function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: C
                         <Tooltip describeChild title={
                             <Box component="ul" dir={direction} sx={{
                                 m: 0, p: 0, listStyle: 'none', textAlign: 'start',
-                                display: 'grid', rowGap: 0.5,
+                                display: 'grid', rowGap: '0.5rem', fontSize: 'var(--dashboard-control-font)',
                             }}>
                                 {items.map((item) => <li key={item.id}><SelectedItemLabel {...item} /></li>)}
                             </Box>
