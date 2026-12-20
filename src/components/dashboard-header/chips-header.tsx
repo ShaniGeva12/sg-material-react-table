@@ -33,11 +33,11 @@ function SelectedItemLabel({label, color}: Pick<StatisticDataItem, 'label' | 'co
 function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: ChipsHeaderProps) {
     const {direction} = useTheme();
     const arrowIcon = direction === 'rtl' ? arrowLeftIcon : arrowRightIcon;
-    const chips = [...selectedItemsByChart].flatMap(([chartId, selectedIds]) => {
+    const chips = [...selectedItemsByChart].flatMap(([chartId, selectedLabels]) => {
         const group = groups.find(({id}) => id === chartId);
         if (!group) return [];
 
-        const items = group.data.filter(({id}) => selectedIds.has(id));
+        const items = group.data.filter(({label}) => selectedLabels.has(label));
         if (items.length === 0) return [];
 
         return [(

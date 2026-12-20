@@ -17,12 +17,8 @@ export function filterStatisticsRows(
     selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>,
 ): StatDetails[] {
     const filters = groupKeys.flatMap((key) => {
-        const group = statisticsPageData[key];
-        const selectedIds = selectedItemsByChart.get(group.id);
-        if (!selectedIds?.size) return [];
-
-        const labels = new Set(group.data.filter(({id}) => selectedIds.has(id)).map(({label}) => label));
-        return [{key, labels}];
+        const labels = selectedItemsByChart.get(statisticsPageData[key].id);
+        return labels?.size ? [{key, labels}] : [];
     });
 
     return filters.length === 0 ? rows : rows.filter((row) =>

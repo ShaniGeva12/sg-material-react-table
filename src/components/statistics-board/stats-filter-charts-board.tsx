@@ -9,7 +9,7 @@ const cardGap = 'clamp(6px, 1.35vmin, 24px)';
 type StatisticsPageProps = {
     groups: StatisticDataGroup[];
     selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
-    onSelectItem: (chartId: StatisticDataGroup['id'], itemId: string, multiSelect: boolean) => void;
+    onSelectItem: (chartId: StatisticDataGroup['id'], itemLabel: string, multiSelect: boolean) => void;
 };
 
 function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem}: StatisticsPageProps) {
@@ -19,8 +19,8 @@ function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem}: St
 
     function getSelection(chartId: StatisticDataGroup['id']): ChartItemSelection {
         return {
-            selectedItemIds: selectedItemsByChart.get(chartId),
-            onSelectItem: (itemId, multiSelect) => onSelectItem(chartId, itemId, multiSelect),
+            selectedItemLabels: selectedItemsByChart.get(chartId),
+            onSelectItem: (itemLabel, multiSelect) => onSelectItem(chartId, itemLabel, multiSelect),
         };
     }
 

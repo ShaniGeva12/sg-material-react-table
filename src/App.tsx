@@ -25,15 +25,15 @@ function App() {
     return () => { root.dir = previousDirection; };
   }, [direction]);
 
-  function selectChartItem(chartId: StatisticDataGroup['id'], itemId: string, multiSelect: boolean) {
+  function selectChartItem(chartId: StatisticDataGroup['id'], itemLabel: string, multiSelect: boolean) {
     setSelectedItemsByChart((current) => {
       const previousItems = current.get(chartId);
-      const isSelected = previousItems?.has(itemId);
+      const isSelected = previousItems?.has(itemLabel);
       const selectedItems = new Set(multiSelect || isSelected ? previousItems : undefined);
       if (isSelected) {
-        selectedItems.delete(itemId);
+        selectedItems.delete(itemLabel);
       } else {
-        selectedItems.add(itemId);
+        selectedItems.add(itemLabel);
       }
       const next = new Map(current);
       if (selectedItems.size > 0) {

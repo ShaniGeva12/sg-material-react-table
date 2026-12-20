@@ -5,8 +5,8 @@ import Box from "@mui/material/Box";
 const percentageFormatter = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});
 
 export type ChartItemSelection = {
-    selectedItemIds?: ReadonlySet<string>;
-    onSelectItem: (itemId: string, multiSelect: boolean) => void;
+    selectedItemLabels?: ReadonlySet<string>;
+    onSelectItem: (itemLabel: string, multiSelect: boolean) => void;
 };
 
 export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargin, selection}: {
@@ -68,8 +68,8 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                     <Box
                         component="button"
                         type="button"
-                        aria-pressed={selection.selectedItemIds?.has(id) ?? false}
-                        onClick={(event) => selection.onSelectItem(id, event.ctrlKey)}
+                        aria-pressed={selection.selectedItemLabels?.has(label) ?? false}
+                        onClick={(event) => selection.onSelectItem(label, event.ctrlKey)}
                         sx={{
                             display: 'grid',
                             gridTemplateColumns: 'auto minmax(0, 1fr) auto auto',
