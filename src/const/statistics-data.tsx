@@ -40,6 +40,15 @@ export const mapAreasStatusData: StatisticDataItem[] = [
     {id: '10', label: 'Helena', value: 15, color: '#767c7e'},
 ];
 
+const additionalDamagedAreas = [
+    'Amsterdam', 'Athens', 'Auckland', 'Bangkok', 'Barcelona', 'Beijing', 'Berlin', 'Bogota', 'Boston', 'Brussels',
+    'Budapest', 'Buenos Aires', 'Cairo', 'Cape Town', 'Casablanca', 'Copenhagen', 'Dallas', 'Denver', 'Doha', 'Dublin',
+    'Edinburgh', 'Geneva', 'Hamburg', 'Helsinki', 'Hong Kong', 'Istanbul', 'Jakarta', 'Jerusalem', 'Krakow', 'Lima',
+    'Lisbon', 'London', 'Madrid', 'Manila', 'Melbourne', 'Mexico City', 'Miami', 'Milan', 'Montreal', 'Munich',
+    'Nairobi', 'Osaka', 'Oslo', 'Paris', 'Prague', 'Reykjavik', 'Riga', 'Santiago', 'Seattle', 'Seoul',
+    'Singapore', 'Sofia', 'Stockholm', 'Sydney', 'Tallinn', 'Tokyo', 'Vancouver', 'Vienna', 'Warsaw', 'Zurich',
+];
+
 export const mapDamagedAreasStatusData: StatisticDataItem[] = [
     {id: '1', label: 'California', value: 35, color: '#16856c'},
     {id: '2', label: 'Texas', value: 30, color: '#3478c6'},
@@ -61,6 +70,12 @@ export const mapDamagedAreasStatusData: StatisticDataItem[] = [
     {id: '18', label: 'Ita', value: 2, color: '#3e784c'},
     {id: '19', label: 'Rus', value: 2, color: '#1d0c37'},
     {id: '20', label: 'KC', value: 15, color: '#151617'},
+    ...additionalDamagedAreas.map((label, index) => ({
+        id: String(index + 21),
+        label,
+        value: 1 + (index * 7) % 9,
+        color: `hsl(${(index * 137) % 360} 58% 52%)`,
+    })),
 ];
 
 

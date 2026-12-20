@@ -50,8 +50,10 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                 minHeight: 0,
                 columnFill: 'auto',
                 columnCount,
+                columnWidth: '160px',
                 columnGap: 'clamp(10px, 4cqw, 24px)',
                 columnRule: '1px solid rgba(185, 185, 185, 0.3)',
+                overflowX: 'auto',
                 '& > li': {breakInside: 'avoid', marginBlockEnd: 'clamp(3px, 1.2cqh, 10px)'},
             } : {
                 display: 'flex',

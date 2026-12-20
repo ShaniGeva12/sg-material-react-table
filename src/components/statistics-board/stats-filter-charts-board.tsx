@@ -33,7 +33,7 @@ function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem}: St
         const {columnGap, rowGap} = window.getComputedStyle(grid);
         setSelectedChart({
             group,
-            width: width * 2 + Number.parseFloat(columnGap),
+            width: width * 3 + Number.parseFloat(columnGap) * 2,
             height: height * 2 + Number.parseFloat(rowGap),
         });
         setIsDialogOpen(true);
