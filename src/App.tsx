@@ -1,13 +1,83 @@
+import {useLayoutEffect, useState} from 'react';
+import {createTheme, ThemeProvider} from '@mui/material/styles';
 import './App.css'
-// import RunsTableExample from './components/runs-table-exmaple.tsx'
-import StatisticsPage from './components/statistics-page.tsx';
+import StatsFilterChartsBoard from './components/statistics-board/stats-filter-charts-board.tsx';
+import ChipsHeader from './components/dashboard-header/chips-header.tsx';
+import DirectionChange from './components/direction/direction-change.tsx';
+import {statisticsPageData} from './const/statistics-data.tsx';
+import type {StatisticDataGroup} from './types_interfaces/statistic-data-item.tsx';
+import StatisticsTable from "./components/statistics-table/statistics-table.tsx";
+
+const chartGroups = Object.values(statisticsPageData);
+const directionThemes = {
+  ltr: createTheme({direction: 'ltr'}),
+  rtl: createTheme({direction: 'rtl'}),
+};
 
 function App() {
+  const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
+  const [selectedItemsByChart, setSelectedItemsByChart] = useState(new Map<StatisticDataGroup['id'], Set<string>>());
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previousDirection = root.dir;
+    root.dir = direction;
+    return () => { root.dir = previousDirection; };
+  }, [direction]);
+
+  function selectChartItem(chartId: StatisticDataGroup['id'], itemLabel: string, multiSelect: boolean) {
+    setSelectedItemsByChart((current) => {
+      const previousItems = current.get(chartId);
+      const isSelected = previousItems?.has(itemLabel);
+      const selectedItems = new Set(multiSelect || isSelected ? previousItems : undefined);
+      if (isSelected) {
+        selectedItems.delete(itemLabel);
+      } else {
+        selectedItems.add(itemLabel);
+      }
+      const next = new Map(current);
+      if (selectedItems.size > 0) {
+        next.set(chartId, selectedItems);
+      } else {
+        next.delete(chartId);
+      }
+      return next;
+    });
+  }
+
+  function clearChartAndFollowingSelections(chartId: StatisticDataGroup['id']) {
+    setSelectedItemsByChart((current) => {
+      const selections = [...current];
+      const index = selections.findIndex(([id]) => id === chartId);
+      return index === -1 ? current : new Map(selections.slice(0, index));
+    });
+  }
+
   return (
-    <div className="app-container">
-      <StatisticsPage />
-      {/*<RunsTableExample />*/}
-    </div>
+    <ThemeProvider theme={directionThemes[direction]}>
+      <div className="app-container">
+        <div className="dashboard-container">
+          <div className="dashboard-controls">
+            <DirectionChange
+              isRtl={direction === 'rtl'}
+              onToggle={() => setDirection((current) => current === 'ltr' ? 'rtl' : 'ltr')}
+            />
+            <ChipsHeader
+              groups={chartGroups}
+              selectedItemsByChart={selectedItemsByChart}
+              onDeleteChip={clearChartAndFollowingSelections}
+              onClearAll={() => setSelectedItemsByChart(new Map())}
+            />
+          </div>
+          <StatsFilterChartsBoard
+            groups={chartGroups}
+            selectedItemsByChart={selectedItemsByChart}
+            onSelectItem={selectChartItem}
+          />
+        </div>
+        <StatisticsTable selectedItemsByChart={selectedItemsByChart} />
+      </div>
+    </ThemeProvider>
   )
 }
 

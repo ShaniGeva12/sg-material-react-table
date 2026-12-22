@@ -1,8 +1,8 @@
 import Dialog from '@mui/material/Dialog';
-import compressIcon from '../assets/icons/compress.svg';
+import compressIcon from '../../assets/icons/compress.svg';
 import ChartCard from './chart-card.tsx';
 import type {ChartItemSelection} from './chart-legend.tsx';
-import type {StatisticDataGroup} from '../types_interfaces/statistic-data-item.tsx';
+import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 
 type ChartDialogProps = {
     group: StatisticDataGroup;
@@ -23,6 +23,7 @@ function ChartDialog({group, selection, open, onClose, width, height}: ChartDial
             slotProps={{paper: {sx: {
                 display: 'grid',
                 width,
+                minWidth: group.data.length > 10 ? 'min(520px, calc(100dvw - 8px))' : undefined,
                 height,
                 maxWidth: 'calc(100dvw - 8px)',
                 maxHeight: 'calc(100dvh - 8px)',

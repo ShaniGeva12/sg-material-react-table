@@ -40,6 +40,15 @@ export const mapAreasStatusData: StatisticDataItem[] = [
     {id: '10', label: 'Helena', value: 15, color: '#767c7e'},
 ];
 
+const additionalDamagedAreas = [
+    'Amsterdam', 'Athens', 'Auckland', 'Bangkok', 'Barcelona', 'Beijing', 'Berlin', 'Bogota', 'Boston', 'Brussels',
+    'Budapest', 'Buenos Aires', 'Cairo', 'Cape Town', 'Casablanca', 'Copenhagen', 'Dallas', 'Denver', 'Doha', 'Dublin',
+    'Edinburgh', 'Geneva', 'Hamburg', 'Helsinki', 'Hong Kong', 'Istanbul', 'Jakarta', 'Jerusalem', 'Krakow', 'Lima',
+    'Lisbon', 'London', 'Madrid', 'Manila', 'Melbourne', 'Mexico City', 'Miami', 'Milan', 'Montreal', 'Munich',
+    'Nairobi', 'Osaka', 'Oslo', 'Paris', 'Prague', 'Reykjavik', 'Riga', 'Santiago', 'Seattle', 'Seoul',
+    'Singapore', 'Sofia', 'Stockholm', 'Sydney', 'Tallinn', 'Tokyo', 'Vancouver', 'Vienna', 'Warsaw', 'Zurich',
+];
+
 export const mapDamagedAreasStatusData: StatisticDataItem[] = [
     {id: '1', label: 'California', value: 35, color: '#16856c'},
     {id: '2', label: 'Texas', value: 30, color: '#3478c6'},
@@ -61,6 +70,12 @@ export const mapDamagedAreasStatusData: StatisticDataItem[] = [
     {id: '18', label: 'Ita', value: 2, color: '#3e784c'},
     {id: '19', label: 'Rus', value: 2, color: '#1d0c37'},
     {id: '20', label: 'KC', value: 15, color: '#151617'},
+    ...additionalDamagedAreas.map((label, index) => ({
+        id: String(index + 21),
+        label,
+        value: 1 + (index * 7) % 9,
+        color: `hsl(${(index * 137) % 360} 58% 52%)`,
+    })),
 ];
 
 
@@ -86,6 +101,22 @@ export const wizardsStatusData: StatisticDataItem[] = [
     {id: 'necromancer', label: 'Necromancer', value: 20, color: '#8054b3'},
     {id: 'diviner', label: 'Diviner', value: 15, color: '#cf525d'},
     {id: 'conjurer', label: 'Conjurer', value: 10, color: '#c27b1a'},
+];
+
+const userLevelStatusData: StatisticDataItem[] = [
+    {id: 'level-1-10', label: 'Level 1–10', value: 36, color: '#16856c'},
+    {id: 'level-11-20', label: 'Level 11–20', value: 27, color: '#3478c6'},
+    {id: 'level-21-30', label: 'Level 21–30', value: 19, color: '#8054b3'},
+    {id: 'level-31-40', label: 'Level 31–40', value: 12, color: '#cf525d'},
+    {id: 'level-41-plus', label: 'Level 41+', value: 6, color: '#c27b1a'},
+];
+
+const userKillStatusData: StatisticDataItem[] = [
+    {id: 'kills-0', label: '0 kills', value: 14, color: '#16856c'},
+    {id: 'kills-1-4', label: '1–4 kills', value: 34, color: '#3478c6'},
+    {id: 'kills-5-9', label: '5–9 kills', value: 26, color: '#8054b3'},
+    {id: 'kills-10-19', label: '10–19 kills', value: 17, color: '#cf525d'},
+    {id: 'kills-20-plus', label: '20+ kills', value: 9, color: '#c27b1a'},
 ];
 
 export const statisticsPageData: StatisticsData = {
@@ -136,5 +167,17 @@ export const statisticsPageData: StatisticsData = {
         title: 'Wizards',
         icon: 'hat-wizard',
         data: wizardsStatusData,
+    },
+    userLevel: {
+        id: 8,
+        title: 'User Level',
+        icon: 'chart-simple',
+        data: userLevelStatusData,
+    },
+    userKill: {
+        id: 9,
+        title: 'User Kill',
+        icon: 'crosshairs',
+        data: userKillStatusData,
     },
 };

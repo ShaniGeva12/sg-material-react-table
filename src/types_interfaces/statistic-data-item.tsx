@@ -21,4 +21,6 @@ export type StatisticsData = {
     shields: StatisticDataGroup;
     gnomes: StatisticDataGroup;
     wizards: StatisticDataGroup;
+    userLevel: StatisticDataGroup;
+    userKill: StatisticDataGroup;
 };
