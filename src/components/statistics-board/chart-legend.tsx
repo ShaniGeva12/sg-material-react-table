@@ -2,7 +2,18 @@ import {useLayoutEffect, useRef, useState} from 'react';
 import type {StatisticDataItem} from "../../types_interfaces/statistic-data-item.tsx";
 import Box from "@mui/material/Box";
 
-const percentageFormatter = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});
+const percentageFormatter = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 20});
+const zeroDigit = new Intl.NumberFormat().format(0);
+
+function formatPercentage(ratio: number) {
+    return percentageFormatter.formatToParts(ratio).map(({type, value}) => {
+        if (type !== 'fraction') return value;
+
+        const digits = Array.from(value);
+        const firstNonzero = digits.findIndex((digit) => digit !== zeroDigit);
+        return digits.slice(0, firstNonzero + 1).join('');
+    }).join('');
+}
 
 export type ChartItemSelection = {
     selectedItemLabels?: ReadonlySet<string>;
@@ -108,8 +119,8 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                         } : {overflowWrap: 'anywhere'}}>{label}</Box>
                         <Box component="span" sx={{whiteSpace: 'nowrap'}}>{value.toLocaleString()}</Box>
-                        <Box component="span" sx={{width: '6ch', textAlign: 'end', whiteSpace: 'nowrap'}}>
-                            {percentageFormatter.format(total === 0 ? 0 : value / total)}
+                        <Box component="span" sx={{minWidth: '6ch', textAlign: 'end', whiteSpace: 'nowrap'}}>
+                            {formatPercentage(total === 0 ? 0 : value / total)}
                         </Box>
                     </Box>
                 </Box>
