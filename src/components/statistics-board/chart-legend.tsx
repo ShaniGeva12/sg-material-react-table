@@ -126,7 +126,11 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                 </Box>
             ))}
             {!showAllLabels && (
-                <Box component="li" sx={{display: 'flex', alignItems: 'center', gap: 1, mt: 'var(--legend-footer-gap)'}}>
+                <Box component="li" sx={{
+                    display: 'flex', alignItems: 'center', gap: 1,
+                    marginBlockStart: 'auto', paddingBlockStart: 'var(--legend-footer-gap)',
+                    paddingBlockEnd: '0.25rem',
+                }}>
                     {items.length > visibleItems.length && (onShowMore ? (
                         <Box
                             component="button"
