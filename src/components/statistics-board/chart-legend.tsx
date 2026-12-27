@@ -28,7 +28,7 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
     chartMargin: number;
     selection: ChartItemSelection;
 }) {
-    const visibleItemCount = 5;
+    const visibleItemCount = 4;
     const sortedItems = [...items].sort((first, second) => second.value - first.value);
     const visibleItems = showAllLabels ? sortedItems : sortedItems.slice(0, visibleItemCount);
     const legendRef = useRef<HTMLUListElement>(null);
