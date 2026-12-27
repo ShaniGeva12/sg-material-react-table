@@ -130,6 +130,10 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                             margin={chartMargin}
                             sx={{width: '100%', height: '100%'}}
                             hideLegend
+                            onItemClick={(event, {dataIndex}) => {
+                                const item = group.data[dataIndex];
+                                if (item) selection.onSelectItem(item.label, event.ctrlKey);
+                            }}
                             slotProps={{pieArc: {stroke: 'none'}}}
                             series={[{
                                 data: group.data,
