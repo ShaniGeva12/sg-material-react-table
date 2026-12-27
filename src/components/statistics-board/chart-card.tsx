@@ -2,6 +2,8 @@ import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
+import {useTheme} from '@mui/material/styles';
+import {chartsTooltipClasses} from '@mui/x-charts/ChartsTooltip';
 import {PieChart} from '@mui/x-charts/PieChart';
 import {useDrawingArea} from '@mui/x-charts/hooks';
 import expandIcon from '../../assets/icons/expand.svg';
@@ -44,6 +46,7 @@ type ChartCardProps = {
 };
 
 function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels = false, headerAction}: ChartCardProps) {
+    const {direction} = useTheme();
     const total = group.data.reduce((sum, {value}) => sum + value, 0);
     const groupIcon = getChartIcon(group.icon);
     const actionIcon = headerAction?.iconUrl ?? expandIcon;
@@ -134,7 +137,19 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                                 const item = group.data[dataIndex];
                                 if (item) selection.onSelectItem(item.label, event.ctrlKey);
                             }}
-                            slotProps={{pieArc: {stroke: 'none'}}}
+                            slotProps={{
+                                pieArc: {stroke: 'none'},
+                                tooltip: {
+                                    dir: direction,
+                                    sx: {
+                                        textAlign: 'start',
+                                        [`& .${chartsTooltipClasses.labelCell}`]: {
+                                            paddingInlineStart: 1.5,
+                                            paddingInlineEnd: 1,
+                                        },
+                                    },
+                                },
+                            }}
                             series={[{
                                 data: group.data,
                                 innerRadius: showAllLabels ? 0 : `${donutHolePercent}%`,
