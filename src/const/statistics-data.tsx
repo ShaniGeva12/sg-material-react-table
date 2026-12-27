@@ -9,7 +9,7 @@ export const dartsStatusData: StatisticDataItem[] = [
 ];
 
 export const countriesStatusData: StatisticDataItem[] = [
-    {id: 'California', label: 'California', value: 35, color: '#16856c'},
+    {id: 'California', label: 'קליפורניה + LA - לוס אנג\'ס - עבודה', value: 35, color: '#16856c'},
     {id: 'Texas', label: 'Texas', value: 30, color: '#3478c6'},
     {id: 'Spain', label: 'Spain', value: 15, color: '#8054b3'},
     {id: 'Greece', label: 'Greece', value: 10, color: '#cf525d'},
@@ -63,7 +63,7 @@ export const mapDamagedAreasStatusData: StatisticDataItem[] = [
     {id: '11', label: 'Ca', value: 35, color: '#f8d000'},
     {id: '12', label: 'Te', value: 30, color: '#0077ff'},
     {id: '13', label: 'Sp', value: 15, color: '#a377d8'},
-    {id: '14', label: 'Gr', value: 10, color: '#970d19'},
+    {id: '14', label: 'חיפה Haifa city', value: 10, color: '#970d19'},
     {id: '15', label: 'Is', value: 2, color: '#c24c1a'},
     {id: '16', label: 'Can', value: 2, color: '#df92c0'},
     {id: '17', label: 'Chic', value: 2, color: '#026685'},
