@@ -29,7 +29,11 @@ function App() {
     setSelectedItemsByChart((current) => {
       const previousItems = current.get(chartId);
       const isSelected = previousItems?.has(itemLabel);
-      const selectedItems = new Set(multiSelect || isSelected ? previousItems : undefined);
+      if (!multiSelect) {
+        return isSelected ? new Map() : new Map([[chartId, new Set([itemLabel])]]);
+      }
+
+      const selectedItems = new Set(previousItems);
       if (isSelected) {
         selectedItems.delete(itemLabel);
       } else {

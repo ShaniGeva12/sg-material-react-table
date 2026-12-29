@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Tooltip from '@mui/material/Tooltip';
+import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import {useTheme} from '@mui/material/styles';
 import arrowLeftIcon from '../../assets/icons/arrow-left-long.svg';
 import arrowRightIcon from '../../assets/icons/arrow-right-long.svg';
@@ -12,6 +13,12 @@ const chipColors = {
     color: '#5ca7ff',
     borderColor: 'currentColor',
     bgcolor: '#2a2d36',
+};
+
+const clearAllColors = {
+    color: '#b9b9b9',
+    borderColor: 'transparent',
+    bgcolor: 'transparent',
 };
 
 type ChipsHeaderProps = {
@@ -104,16 +111,23 @@ function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: C
                 variant="outlined"
                 disabled={chips.length === 0}
                 onClick={onClearAll}
+                startIcon={<HighlightOffIcon sx={{color: clearAllColors.color}} />}
                 sx={{
-                    ...chipColors,
+                    ...clearAllColors,
+                    gap: 0.25,
                     fontSize: 'var(--dashboard-control-font)',
                     textTransform: 'none',
+                    paddingInlineStart: 0,
+                    paddingInlineEnd: 1,
+                    borderRadius: 0,
+                    borderInlineEndColor: clearAllColors.color,
+                    '& .MuiButton-startIcon': {m: 0},
                     '&:hover:not(.Mui-disabled)': {
-                        color: chipColors.bgcolor,
-                        borderColor: 'currentColor',
-                        bgcolor: chipColors.color,
+                        borderColor: clearAllColors.borderColor,
+                        borderInlineEndColor: clearAllColors.color,
+                        textDecoration: 'underline',
                     },
-                    '&.Mui-disabled': {...chipColors, opacity: 0.45},
+                    '&.Mui-disabled': {...clearAllColors, opacity: 0.45},
                 }}
             >
                 clear all
