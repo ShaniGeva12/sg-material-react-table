@@ -3,14 +3,14 @@ import Box from '@mui/material/Box';
 import ChartCard from './chart-card.tsx';
 import ChartDialog from './chart-dialog.tsx';
 import type {ChartItemSelection} from './chart-legend.tsx';
-import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
+import type {SelectedChartItems, SelectedItemsByChart, StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
 
 const cardGap = 'clamp(6px, 1.35vmin, 24px)';
 type StatisticsPageProps = {
     groups: StatisticDataGroup[];
-    selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
-    onSelectItem: (chartId: StatisticDataGroup['id'], itemLabel: string, multiSelect: boolean) => void;
-    onApplyFilter: (chartId: StatisticDataGroup['id'], itemLabels: ReadonlySet<string>) => void;
+    selectedItemsByChart: Readonly<SelectedItemsByChart>;
+    onSelectItem: (chartId: StatisticDataGroup['id'], item: StatisticDataItem, multiSelect: boolean) => void;
+    onApplyFilter: (chartId: StatisticDataGroup['id'], items: Readonly<SelectedChartItems>) => void;
 };
 
 function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem, onApplyFilter}: StatisticsPageProps) {
@@ -21,9 +21,9 @@ function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem, onA
 
     function getSelection(chartId: StatisticDataGroup['id']): ChartItemSelection {
         return {
-            selectedItemLabels: selectedItemsByChart.get(chartId),
-            onSelectItem: (itemLabel, multiSelect) => onSelectItem(chartId, itemLabel, multiSelect),
-            onApplyFilter: (itemLabels) => onApplyFilter(chartId, itemLabels),
+            selectedItems: selectedItemsByChart.get(chartId),
+            onSelectItem: (item, multiSelect) => onSelectItem(chartId, item, multiSelect),
+            onApplyFilter: (items) => onApplyFilter(chartId, items),
         };
     }
 

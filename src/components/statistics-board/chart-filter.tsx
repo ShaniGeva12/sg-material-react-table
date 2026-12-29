@@ -7,21 +7,21 @@ import IconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
 import {useTheme} from '@mui/material/styles';
 import filterIcon from '../../assets/icons/filter.svg';
-import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
+import type {SelectedChartItems, StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
 import type {ChartItemSelection} from './chart-legend.tsx';
 
 function ChartFilter({group, selection}: {group: StatisticDataGroup; selection: ChartItemSelection}) {
     const {direction} = useTheme();
     const popoverId = useId();
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-    const [draft, setDraft] = useState(new Set<string>());
+    const [draft, setDraft] = useState<SelectedChartItems>(() => new Map());
     const horizontalEnd = direction === 'rtl' ? 'left' : 'right';
 
-    function updateDraft(label: string, checked: boolean) {
+    function updateDraft(item: StatisticDataItem, checked: boolean) {
         setDraft((current) => {
-            const next = new Set(current);
-            if (checked) next.add(label);
-            else next.delete(label);
+            const next = new Map(current);
+            if (checked) next.set(item.id, item);
+            else next.delete(item.id);
             return next;
         });
     }
@@ -35,7 +35,7 @@ function ChartFilter({group, selection}: {group: StatisticDataGroup; selection: 
                 aria-expanded={Boolean(anchorEl)}
                 aria-controls={anchorEl ? popoverId : undefined}
                 onClick={(event) => {
-                    setDraft(new Set(selection.selectedItemLabels));
+                    setDraft(new Map(selection.selectedItems));
                     setAnchorEl(event.currentTarget);
                 }}
                 sx={{position: 'relative', zIndex: 1, p: '2px', color: 'inherit', fontSize: 'clamp(12px, 7cqh, 26px)'}}
@@ -57,17 +57,17 @@ function ChartFilter({group, selection}: {group: StatisticDataGroup; selection: 
                 }}}
             >
                 <Box sx={{maxHeight: 'min(50dvh, 320px)', overflowY: 'auto', display: 'grid', px: 1.5, py: 0.5}}>
-                    {group.data.map(({id, label}) => (
+                    {group.data.map((item) => (
                         <FormControlLabel
-                            key={id}
+                            key={item.id}
                             sx={{m: 0}}
                             control={<Checkbox
                                 size="small"
-                                checked={draft.has(label)}
-                                onChange={(_, checked) => updateDraft(label, checked)}
+                                checked={draft.has(item.id)}
+                                onChange={(_, checked) => updateDraft(item, checked)}
                                 sx={{color: '#b9b9b9', '&.Mui-checked': {color: '#90caf9'}}}
                             />}
-                            label={label}
+                            label={item.label}
                         />
                     ))}
                 </Box>

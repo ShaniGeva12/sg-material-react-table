@@ -6,7 +6,7 @@ import ChipsHeader from './components/dashboard-header/chips-header.tsx';
 import DirectionChange from './components/direction/direction-change.tsx';
 import {statisticsPageData} from './const/statistics-data.tsx';
 import {filterStatisticsRows, initialStatisticsRows, summarizeStatisticsRows} from './const/statistics-table-data.tsx';
-import type {StatisticDataGroup} from './types_interfaces/statistic-data-item.tsx';
+import type {SelectedChartItems, SelectedItemsByChart, StatisticDataGroup, StatisticDataItem} from './types_interfaces/statistic-data-item.tsx';
 import StatisticsTable from "./components/statistics-table/statistics-table.tsx";
 
 const chartGroups = Object.values(statisticsPageData);
@@ -17,7 +17,7 @@ const directionThemes = {
 
 function App() {
   const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
-  const [selectedItemsByChart, setSelectedItemsByChart] = useState(new Map<StatisticDataGroup['id'], Set<string>>());
+  const [selectedItemsByChart, setSelectedItemsByChart] = useState<SelectedItemsByChart>(() => new Map());
   const [loadedRows, setLoadedRows] = useState(initialStatisticsRows);
   const filteredRows = useMemo(() => filterStatisticsRows(loadedRows, selectedItemsByChart), [loadedRows, selectedItemsByChart]);
   const filteredChartGroups = useMemo(() => summarizeStatisticsRows(filteredRows), [filteredRows]);
@@ -29,16 +29,16 @@ function App() {
     return () => { root.dir = previousDirection; };
   }, [direction]);
 
-  function selectChartItem(chartId: StatisticDataGroup['id'], itemLabel: string, multiSelect: boolean) {
+  function selectChartItem(chartId: StatisticDataGroup['id'], item: StatisticDataItem, multiSelect: boolean) {
     setSelectedItemsByChart((current) => {
       const previousItems = current.get(chartId);
-      const isSelected = previousItems?.has(itemLabel);
-      const selectedItems = new Set(multiSelect ? previousItems : undefined);
+      const isSelected = previousItems?.has(item.id);
+      const selectedItems = new Map(multiSelect ? previousItems : undefined);
       const deselect = isSelected && (multiSelect || previousItems?.size === 1);
       if (deselect) {
-        selectedItems.delete(itemLabel);
+        selectedItems.delete(item.id);
       } else {
-        selectedItems.add(itemLabel);
+        selectedItems.set(item.id, item);
       }
       const next = new Map(current);
       if (selectedItems.size > 0) {
@@ -58,11 +58,11 @@ function App() {
     });
   }
 
-  function applyChartFilter(chartId: StatisticDataGroup['id'], itemLabels: ReadonlySet<string>) {
+  function applyChartFilter(chartId: StatisticDataGroup['id'], items: Readonly<SelectedChartItems>) {
     setSelectedItemsByChart((current) => {
       const next = new Map(current);
-      if (itemLabels.size > 0) {
-        next.set(chartId, new Set(itemLabels));
+      if (items.size > 0) {
+        next.set(chartId, new Map(items));
       } else {
         next.delete(chartId);
       }

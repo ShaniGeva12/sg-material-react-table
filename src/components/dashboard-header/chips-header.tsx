@@ -6,7 +6,7 @@ import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import {useTheme} from '@mui/material/styles';
 import arrowLeftIcon from '../../assets/icons/arrow-left-long.svg';
 import arrowRightIcon from '../../assets/icons/arrow-right-long.svg';
-import type {StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
+import type {SelectedItemsByChart, StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
 import {getChartIcon} from '../statistics-board/chart-icons.ts';
 
 const chipColors = {
@@ -23,7 +23,7 @@ const clearAllColors = {
 
 type ChipsHeaderProps = {
     groups: StatisticDataGroup[];
-    selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
+    selectedItemsByChart: Readonly<SelectedItemsByChart>;
     onDeleteChip: (chartId: StatisticDataGroup['id']) => void;
     onClearAll: () => void;
 };
@@ -40,11 +40,11 @@ function SelectedItemLabel({label, color}: Pick<StatisticDataItem, 'label' | 'co
 function ChipsHeader({groups, selectedItemsByChart, onDeleteChip, onClearAll}: ChipsHeaderProps) {
     const {direction} = useTheme();
     const arrowIcon = direction === 'rtl' ? arrowLeftIcon : arrowRightIcon;
-    const chips = [...selectedItemsByChart].flatMap(([chartId, selectedLabels]) => {
+    const chips = [...selectedItemsByChart].flatMap(([chartId, selectedItems]) => {
         const group = groups.find(({id}) => id === chartId);
         if (!group) return [];
 
-        const items = group.data.filter(({label}) => selectedLabels.has(label));
+        const items = group.data.filter(({id}) => selectedItems.has(id));
         if (items.length === 0) return [];
 
         return [(

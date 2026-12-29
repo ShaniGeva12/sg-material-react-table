@@ -1,5 +1,5 @@
 import {useLayoutEffect, useRef, useState} from 'react';
-import type {StatisticDataItem} from "../../types_interfaces/statistic-data-item.tsx";
+import type {SelectedChartItems, StatisticDataItem} from "../../types_interfaces/statistic-data-item.tsx";
 import Box from "@mui/material/Box";
 
 const percentageFormatter = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 20});
@@ -16,9 +16,9 @@ function formatPercentage(ratio: number) {
 }
 
 export type ChartItemSelection = {
-    selectedItemLabels?: ReadonlySet<string>;
-    onSelectItem: (itemLabel: string, multiSelect: boolean) => void;
-    onApplyFilter: (itemLabels: ReadonlySet<string>) => void;
+    selectedItems?: Readonly<SelectedChartItems>;
+    onSelectItem: (item: StatisticDataItem, multiSelect: boolean) => void;
+    onApplyFilter: (items: Readonly<SelectedChartItems>) => void;
 };
 
 export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargin, selection}: {
@@ -78,13 +78,13 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
             p: 0,
             paddingInlineStart: `${chartMargin}px`,
         }}>
-            {visibleItems.map(({id, color, label, value}) => (
-                <Box component="li" key={id}>
+            {visibleItems.map((item) => (
+                <Box component="li" key={item.id}>
                     <Box
                         component="button"
                         type="button"
-                        aria-pressed={selection.selectedItemLabels?.has(label) ?? false}
-                        onClick={(event) => selection.onSelectItem(label, event.ctrlKey)}
+                        aria-pressed={selection.selectedItems?.has(item.id) ?? false}
+                        onClick={(event) => selection.onSelectItem(item, event.ctrlKey)}
                         sx={{
                             display: 'grid',
                             gridTemplateColumns: 'auto minmax(0, 1fr) auto auto',
@@ -114,15 +114,15 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                         }}
                     >
                         <Box component="span" aria-hidden className="chart-legend-swatch" sx={{
-                            width: '0.75em', height: '0.75em', flexShrink: 0, bgcolor: color,
+                            width: '0.75em', height: '0.75em', flexShrink: 0, bgcolor: item.color,
                             margin: showAllLabels ? '2px' : 0,
                         }} />
-                        <Box component="span" title={showAllLabels ? label : undefined} sx={showAllLabels ? {
+                        <Box component="span" title={showAllLabels ? item.label : undefined} sx={showAllLabels ? {
                             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                        } : {overflowWrap: 'anywhere'}}>{label}</Box>
-                        <Box component="span" sx={{whiteSpace: 'nowrap'}}>{value.toLocaleString()}</Box>
+                        } : {overflowWrap: 'anywhere'}}>{item.label}</Box>
+                        <Box component="span" sx={{whiteSpace: 'nowrap'}}>{item.value.toLocaleString()}</Box>
                         <Box component="span" sx={{minWidth: '6ch', textAlign: 'end', whiteSpace: 'nowrap'}}>
-                            {formatPercentage(total === 0 ? 0 : value / total)}
+                            {formatPercentage(total === 0 ? 0 : item.value / total)}
                         </Box>
                     </Box>
                 </Box>

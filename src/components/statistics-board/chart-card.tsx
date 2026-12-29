@@ -140,7 +140,7 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                             hideLegend
                             onItemClick={hasData ? (event, {dataIndex}) => {
                                 const item = pieItems[dataIndex];
-                                if (item) selection.onSelectItem(item.label, event.ctrlKey);
+                                if (item) selection.onSelectItem(item, event.ctrlKey);
                             } : undefined}
                             slotProps={{
                                 pieArc: {stroke: 'none'},
