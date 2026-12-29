@@ -57,6 +57,18 @@ function App() {
     });
   }
 
+  function applyChartFilter(chartId: StatisticDataGroup['id'], itemLabels: ReadonlySet<string>) {
+    setSelectedItemsByChart((current) => {
+      const next = new Map(current);
+      if (itemLabels.size > 0) {
+        next.set(chartId, new Set(itemLabels));
+      } else {
+        next.delete(chartId);
+      }
+      return next;
+    });
+  }
+
   return (
     <ThemeProvider theme={directionThemes[direction]}>
       <div className="app-container">
@@ -77,6 +89,7 @@ function App() {
             groups={chartGroups}
             selectedItemsByChart={selectedItemsByChart}
             onSelectItem={selectChartItem}
+            onApplyFilter={applyChartFilter}
           />
         </div>
         <StatisticsTable selectedItemsByChart={selectedItemsByChart} />

@@ -18,6 +18,7 @@ function formatPercentage(ratio: number) {
 export type ChartItemSelection = {
     selectedItemLabels?: ReadonlySet<string>;
     onSelectItem: (itemLabel: string, multiSelect: boolean) => void;
+    onApplyFilter: (itemLabels: ReadonlySet<string>) => void;
 };
 
 export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargin, selection}: {

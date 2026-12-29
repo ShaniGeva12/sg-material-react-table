@@ -10,6 +10,7 @@ import expandIcon from '../../assets/icons/expand.svg';
 import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 import {ChartLegend, type ChartItemSelection} from './chart-legend.tsx';
 import {getChartIcon} from './chart-icons.ts';
+import ChartFilter from './chart-filter.tsx';
 
 const chartMargin = 4;
 const chartBackground = '#373C47';
@@ -74,7 +75,8 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                 title={group.title}
                 avatar={<Box aria-hidden sx={{...headerIconSx, mask: `url("${groupIcon}") center / contain no-repeat`}} />}
                 action={(
-                    <>
+                    <Box sx={{display: 'flex', alignItems: 'center', gap: 0.5}}>
+                        <ChartFilter group={group} selection={selection} />
                         <Box aria-hidden sx={{...headerIconSx, mask: `url("${actionIcon}") center / contain no-repeat`}} />
                         {headerAction && (
                             <Box
@@ -89,7 +91,7 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                                 }}
                             />
                         )}
-                    </>
+                    </Box>
                 )}
                 sx={{position: 'relative', bgcolor: '#414650', p: 'clamp(3px, 2.5cqh, 18px)', gap: 1, textAlign: 'start'}}
                 slotProps={{

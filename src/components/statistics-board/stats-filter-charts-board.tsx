@@ -10,9 +10,10 @@ type StatisticsPageProps = {
     groups: StatisticDataGroup[];
     selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
     onSelectItem: (chartId: StatisticDataGroup['id'], itemLabel: string, multiSelect: boolean) => void;
+    onApplyFilter: (chartId: StatisticDataGroup['id'], itemLabels: ReadonlySet<string>) => void;
 };
 
-function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem}: StatisticsPageProps) {
+function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem, onApplyFilter}: StatisticsPageProps) {
     const gridRef = useRef<HTMLDivElement>(null);
     const [selectedChart, setSelectedChart] = useState<{group: StatisticDataGroup; width: number; height: number}>();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -21,6 +22,7 @@ function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem}: St
         return {
             selectedItemLabels: selectedItemsByChart.get(chartId),
             onSelectItem: (itemLabel, multiSelect) => onSelectItem(chartId, itemLabel, multiSelect),
+            onApplyFilter: (itemLabels) => onApplyFilter(chartId, itemLabels),
         };
     }
 
