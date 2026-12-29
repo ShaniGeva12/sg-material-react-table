@@ -49,6 +49,7 @@ type ChartCardProps = {
 function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels = false, headerAction}: ChartCardProps) {
     const {direction} = useTheme();
     const total = group.data.reduce((sum, {value}) => sum + value, 0);
+    const pieItems = group.data.filter(({value}) => value > 0);
     const groupIcon = getChartIcon(group.icon);
     const actionIcon = headerAction?.iconUrl ?? expandIcon;
 
@@ -136,7 +137,7 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                             sx={{width: '100%', height: '100%'}}
                             hideLegend
                             onItemClick={(event, {dataIndex}) => {
-                                const item = group.data[dataIndex];
+                                const item = pieItems[dataIndex];
                                 if (item) selection.onSelectItem(item.label, event.ctrlKey);
                             }}
                             slotProps={{
@@ -153,7 +154,7 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                                 },
                             }}
                             series={[{
-                                data: group.data,
+                                data: pieItems,
                                 innerRadius: showAllLabels ? 0 : `${donutHolePercent}%`,
                             }]}
                         >

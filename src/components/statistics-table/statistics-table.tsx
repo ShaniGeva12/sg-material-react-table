@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -9,7 +9,7 @@ import {
     useMaterialReactTable,
     type MRT_ColumnDef, type MRT_SortingState, type MRT_RowVirtualizer,
 } from 'material-react-table';
-import {filterStatisticsRows, getNextStatisticsRows, initialStatisticsRows, statisticsTableColumns, totalStatisticsRows} from "../../const/statistics-table-data.tsx";
+import {getNextStatisticsRows, statisticsTableColumns, totalStatisticsRows} from "../../const/statistics-table-data.tsx";
 import type {StatisticDataGroup} from '../../types_interfaces/statistic-data-item.tsx';
 import type {StatDetails} from "../../types_interfaces/statiatics-table-details.tsx";
 
@@ -18,26 +18,27 @@ const fetchDuration = 5_000;
 
 const columns: MRT_ColumnDef<StatDetails>[] = statisticsTableColumns;
 
-function StatisticsTable({selectedItemsByChart}: {
+function StatisticsTable({rows, loadedRowCount, selectedItemsByChart, onAppendRows, onResetRows}: {
+    rows: StatDetails[];
+    loadedRowCount: number;
     selectedItemsByChart: ReadonlyMap<StatisticDataGroup['id'], ReadonlySet<string>>;
+    onAppendRows: (rows: StatDetails[]) => void;
+    onResetRows: () => void;
 }) {
   //optionally access the underlying virtualizer instance
   const rowVirtualizerInstanceRef = useRef<MRT_RowVirtualizer>(null);
   const [sorting, setSorting] = useState<MRT_SortingState>([]);
-  const [data, setData] = useState(initialStatisticsRows);
-  const filteredRows = useMemo(() => filterStatisticsRows(data, selectedItemsByChart), [data, selectedItemsByChart]);
   const [isFetching, setIsFetching] = useState(false);
   const fetchTimer = useRef<number | undefined>(undefined);
 
     useEffect(() => () => window.clearTimeout(fetchTimer.current), []);
 
     function loadMoreRows() {
-        if (fetchTimer.current !== undefined || data.length >= totalStatisticsRows) return;
+        if (fetchTimer.current !== undefined || loadedRowCount >= totalStatisticsRows) return;
 
         setIsFetching(true);
         fetchTimer.current = window.setTimeout(() => {
-            const nextRows = getNextStatisticsRows(data.length, batchSize);
-            setData((currentRows) => [...currentRows, ...nextRows]);
+            onAppendRows(getNextStatisticsRows(loadedRowCount, batchSize));
             fetchTimer.current = undefined;
             setIsFetching(false);
         }, fetchDuration);
@@ -46,7 +47,7 @@ function StatisticsTable({selectedItemsByChart}: {
     function resetRows() {
         window.clearTimeout(fetchTimer.current);
         fetchTimer.current = undefined;
-        setData(initialStatisticsRows);
+        onResetRows();
         setIsFetching(false);
     }
 
@@ -62,7 +63,7 @@ function StatisticsTable({selectedItemsByChart}: {
   const table = useMaterialReactTable({
       columns,
       getRowId: (row) => String(row.id),
-      data: filteredRows,
+      data: rows,
       enableBottomToolbar: isFetching,
       renderBottomToolbar: () => (
           <>
@@ -98,7 +99,7 @@ function StatisticsTable({selectedItemsByChart}: {
             <Button onClick={resetRows} sx={{ textTransform: 'none' }}>reset</Button>
             <Button
                 onClick={loadMoreRows}
-                disabled={isFetching || data.length >= totalStatisticsRows}
+                disabled={isFetching || loadedRowCount >= totalStatisticsRows}
                 sx={{ textTransform: 'none' }}
             >
                 load more

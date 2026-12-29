@@ -30,7 +30,8 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
     selection: ChartItemSelection;
 }) {
     const visibleItemCount = 4;
-    const sortedItems = [...items].sort((first, second) => second.value - first.value);
+    const sortedItems = items.filter(({value}) => value > 0).sort((first, second) => second.value - first.value);
+    const matchingItemCount = sortedItems.length;
     const visibleItems = showAllLabels ? sortedItems : sortedItems.slice(0, visibleItemCount);
     const legendRef = useRef<HTMLUListElement>(null);
     const [columnCount, setColumnCount] = useState(1);
@@ -44,12 +45,12 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
             const rowHeight = firstRow.getBoundingClientRect().height;
             const rowGap = Number.parseFloat(getComputedStyle(firstRow).marginBlockEnd);
             const rowsPerColumn = Math.max(1, Math.floor((legend.clientHeight + rowGap) / (rowHeight + rowGap)));
-            setColumnCount(Math.ceil(items.length / rowsPerColumn));
+            setColumnCount(Math.ceil(matchingItemCount / rowsPerColumn));
         });
         observer.observe(legend);
         observer.observe(firstRow);
         return () => observer.disconnect();
-    }, [items.length, showAllLabels]);
+    }, [matchingItemCount, showAllLabels]);
 
     return (
         <Box component="ul" ref={legendRef} aria-label="Chart legend" sx={{
@@ -132,7 +133,7 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                     marginBlockStart: 'auto', paddingBlockStart: 'var(--legend-footer-gap)',
                     paddingBlockEnd: '0.25rem',
                 }}>
-                    {items.length > visibleItems.length && (onShowMore ? (
+                    {matchingItemCount > visibleItems.length && (onShowMore ? (
                         <Box
                             component="button"
                             type="button"
@@ -148,7 +149,7 @@ export function ChartLegend({items, total, showAllLabels, onShowMore, chartMargi
                         </Box>
                     ) : <Box component="span" sx={{color: '#90caf9'}}>more items...</Box>)}
                     <Box component="span" sx={{marginInlineStart: 'auto', fontVariantNumeric: 'tabular-nums'}}>
-                        {visibleItems.length}/{items.length}
+                        {visibleItems.length}/{matchingItemCount}
                     </Box>
                 </Box>
             )}

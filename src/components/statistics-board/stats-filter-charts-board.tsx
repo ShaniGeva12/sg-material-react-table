@@ -15,8 +15,9 @@ type StatisticsPageProps = {
 
 function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem, onApplyFilter}: StatisticsPageProps) {
     const gridRef = useRef<HTMLDivElement>(null);
-    const [selectedChart, setSelectedChart] = useState<{group: StatisticDataGroup; width: number; height: number}>();
+    const [selectedChart, setSelectedChart] = useState<{chartId: StatisticDataGroup['id']; width: number; height: number}>();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const dialogGroup = groups.find(({id}) => id === selectedChart?.chartId);
 
     function getSelection(chartId: StatisticDataGroup['id']): ChartItemSelection {
         return {
@@ -34,7 +35,7 @@ function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem, onA
         const {width, height} = card.getBoundingClientRect();
         const {columnGap, rowGap} = window.getComputedStyle(grid);
         setSelectedChart({
-            group,
+            chartId: group.id,
             width: width * 3 + Number.parseFloat(columnGap) * 2,
             height: height * 2 + Number.parseFloat(rowGap),
         });
@@ -66,10 +67,12 @@ function StatsFilterChartsBoard({groups, selectedItemsByChart, onSelectItem, onA
                     headerAction={{label: `Expand ${group.title}`, onClick: () => openChart(group), opensDialog: true}}
                 />
             ))}
-            {selectedChart && (
+            {selectedChart && dialogGroup && (
                 <ChartDialog
-                    {...selectedChart}
-                    selection={getSelection(selectedChart.group.id)}
+                    group={dialogGroup}
+                    width={selectedChart.width}
+                    height={selectedChart.height}
+                    selection={getSelection(dialogGroup.id)}
                     open={isDialogOpen}
                     onClose={() => setIsDialogOpen(false)}
                 />

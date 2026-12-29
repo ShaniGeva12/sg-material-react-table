@@ -26,6 +26,19 @@ export function filterStatisticsRows(
     );
 }
 
+export function summarizeStatisticsRows(rows: readonly StatDetails[]): StatisticDataGroup[] {
+    return groupKeys.map((key) => {
+        const group = statisticsPageData[key];
+        const counts = new Map<string, number>();
+        for (const row of rows) {
+            const label = row[key];
+            counts.set(label, (counts.get(label) ?? 0) + 1);
+        }
+
+        return {...group, data: group.data.map((item) => ({...item, value: counts.get(item.label) ?? 0}))};
+    });
+}
+
 const samplingGroups = groupKeys.map((key) => {
     let total = 0;
     const choices = statisticsPageData[key].data.map(({label, value}) => {

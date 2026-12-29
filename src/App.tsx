@@ -1,10 +1,11 @@
-import {useLayoutEffect, useState} from 'react';
+import {useLayoutEffect, useMemo, useState} from 'react';
 import {createTheme, ThemeProvider} from '@mui/material/styles';
 import './App.css'
 import StatsFilterChartsBoard from './components/statistics-board/stats-filter-charts-board.tsx';
 import ChipsHeader from './components/dashboard-header/chips-header.tsx';
 import DirectionChange from './components/direction/direction-change.tsx';
 import {statisticsPageData} from './const/statistics-data.tsx';
+import {filterStatisticsRows, initialStatisticsRows, summarizeStatisticsRows} from './const/statistics-table-data.tsx';
 import type {StatisticDataGroup} from './types_interfaces/statistic-data-item.tsx';
 import StatisticsTable from "./components/statistics-table/statistics-table.tsx";
 
@@ -17,6 +18,9 @@ const directionThemes = {
 function App() {
   const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
   const [selectedItemsByChart, setSelectedItemsByChart] = useState(new Map<StatisticDataGroup['id'], Set<string>>());
+  const [loadedRows, setLoadedRows] = useState(initialStatisticsRows);
+  const filteredRows = useMemo(() => filterStatisticsRows(loadedRows, selectedItemsByChart), [loadedRows, selectedItemsByChart]);
+  const filteredChartGroups = useMemo(() => summarizeStatisticsRows(filteredRows), [filteredRows]);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -29,12 +33,9 @@ function App() {
     setSelectedItemsByChart((current) => {
       const previousItems = current.get(chartId);
       const isSelected = previousItems?.has(itemLabel);
-      if (!multiSelect) {
-        return isSelected ? new Map() : new Map([[chartId, new Set([itemLabel])]]);
-      }
-
-      const selectedItems = new Set(previousItems);
-      if (isSelected) {
+      const selectedItems = new Set(multiSelect ? previousItems : undefined);
+      const deselect = isSelected && (multiSelect || previousItems?.size === 1);
+      if (deselect) {
         selectedItems.delete(itemLabel);
       } else {
         selectedItems.add(itemLabel);
@@ -86,13 +87,19 @@ function App() {
             />
           </div>
           <StatsFilterChartsBoard
-            groups={chartGroups}
+            groups={filteredChartGroups}
             selectedItemsByChart={selectedItemsByChart}
             onSelectItem={selectChartItem}
             onApplyFilter={applyChartFilter}
           />
         </div>
-        <StatisticsTable selectedItemsByChart={selectedItemsByChart} />
+        <StatisticsTable
+          rows={filteredRows}
+          loadedRowCount={loadedRows.length}
+          selectedItemsByChart={selectedItemsByChart}
+          onAppendRows={(nextRows) => setLoadedRows((currentRows) => [...currentRows, ...nextRows])}
+          onResetRows={() => setLoadedRows(initialStatisticsRows)}
+        />
       </div>
     </ThemeProvider>
   )
