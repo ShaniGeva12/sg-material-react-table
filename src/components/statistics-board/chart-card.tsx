@@ -15,6 +15,7 @@ import ChartFilter from './chart-filter.tsx';
 const chartMargin = 4;
 const chartBackground = '#373C47';
 const donutHolePercent = 55;
+const emptyPieItems = [{id: 'no-data', label: 'no data', value: 1, color: 'rgba(211, 211, 211, 0.45)'}];
 
 function DialogPieCenter() {
     const {left, top, width, height} = useDrawingArea();
@@ -50,6 +51,7 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
     const {direction} = useTheme();
     const total = group.data.reduce((sum, {value}) => sum + value, 0);
     const pieItems = group.data.filter(({value}) => value > 0);
+    const hasData = pieItems.length > 0;
     const groupIcon = getChartIcon(group.icon);
     const actionIcon = headerAction?.iconUrl ?? expandIcon;
 
@@ -136,10 +138,10 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                             margin={chartMargin}
                             sx={{width: '100%', height: '100%'}}
                             hideLegend
-                            onItemClick={(event, {dataIndex}) => {
+                            onItemClick={hasData ? (event, {dataIndex}) => {
                                 const item = pieItems[dataIndex];
                                 if (item) selection.onSelectItem(item.label, event.ctrlKey);
-                            }}
+                            } : undefined}
                             slotProps={{
                                 pieArc: {stroke: 'none'},
                                 tooltip: {
@@ -148,17 +150,21 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                                         textAlign: 'start',
                                         [`& .${chartsTooltipClasses.labelCell}`]: {
                                             paddingInlineStart: 1.5,
-                                            paddingInlineEnd: 1,
+                                            paddingInlineEnd: hasData ? 1 : 1.5,
                                         },
+                                        ...(!hasData && {
+                                            [`& .${chartsTooltipClasses.valueCell}`]: {display: 'none'},
+                                        }),
                                     },
                                 },
                             }}
                             series={[{
-                                data: pieItems,
-                                innerRadius: showAllLabels ? 0 : `${donutHolePercent}%`,
+                                data: hasData ? pieItems : emptyPieItems,
+                                innerRadius: showAllLabels || !hasData ? 0 : `${donutHolePercent}%`,
+                                valueFormatter: hasData ? undefined : () => '',
                             }]}
                         >
-                            {showAllLabels && <DialogPieCenter />}
+                            {showAllLabels && hasData && <DialogPieCenter />}
                         </PieChart>
                     </Box>
                     {!showAllLabels && (
