@@ -161,7 +161,7 @@ function ChartCard({group, selection, fillAvailableSpace = false, showAllLabels 
                             series={[{
                                 data: hasData ? pieItems : emptyPieItems,
                                 innerRadius: showAllLabels || !hasData ? 0 : `${donutHolePercent}%`,
-                                valueFormatter: hasData ? undefined : () => '',
+                                // valueFormatter: hasData ? undefined : () => '',
                             }]}
                         >
                             {showAllLabels && hasData && <DialogPieCenter />}
