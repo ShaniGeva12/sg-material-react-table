@@ -13,7 +13,7 @@ export type StatisticDataGroup = {
 };
 
 export type SelectedChartItems = Map<StatisticDataItem['id'], StatisticDataItem>;
-export type SelectedItemsByChart = Map<StatisticDataGroup['id'], SelectedChartItems>;
+export type SelectedGroupsWithItems = Map<StatisticDataGroup['id'], SelectedChartItems>;
 
 export type StatisticsData = {
     countries: StatisticDataGroup;

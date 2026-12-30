@@ -10,7 +10,7 @@ import {
     type MRT_ColumnDef, type MRT_SortingState, type MRT_RowVirtualizer,
 } from 'material-react-table';
 import {getNextStatisticsRows, statisticsTableColumns, totalStatisticsRows} from "../../const/statistics-table-data.tsx";
-import type {SelectedItemsByChart} from '../../types_interfaces/statistic-data-item.tsx';
+import type {SelectedGroupsWithItems} from '../../types_interfaces/statistic-data-item.tsx';
 import type {StatDetails} from "../../types_interfaces/statiatics-table-details.tsx";
 
 const batchSize = 2_000;
@@ -21,7 +21,7 @@ const columns: MRT_ColumnDef<StatDetails>[] = statisticsTableColumns;
 function StatisticsTable({rows, loadedRowCount, selectedItemsByChart, onAppendRows, onResetRows}: {
     rows: StatDetails[];
     loadedRowCount: number;
-    selectedItemsByChart: Readonly<SelectedItemsByChart>;
+    selectedItemsByChart: Readonly<SelectedGroupsWithItems>;
     onAppendRows: (rows: StatDetails[]) => void;
     onResetRows: () => void;
 }) {

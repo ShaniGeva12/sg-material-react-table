@@ -6,7 +6,7 @@ import ChipsHeader from './components/dashboard-header/chips-header.tsx';
 import DirectionChange from './components/direction/direction-change.tsx';
 import {statisticsPageData} from './const/statistics-data.tsx';
 import {filterStatisticsRows, initialStatisticsRows, summarizeStatisticsRows} from './const/statistics-table-data.tsx';
-import type {SelectedChartItems, SelectedItemsByChart, StatisticDataGroup, StatisticDataItem} from './types_interfaces/statistic-data-item.tsx';
+import type {SelectedChartItems, SelectedGroupsWithItems, StatisticDataGroup, StatisticDataItem} from './types_interfaces/statistic-data-item.tsx';
 import StatisticsTable from "./components/statistics-table/statistics-table.tsx";
 
 const chartGroups = Object.values(statisticsPageData);
@@ -17,7 +17,7 @@ const directionThemes = {
 
 function App() {
   const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr');
-  const [selectedItemsByChart, setSelectedItemsByChart] = useState<SelectedItemsByChart>(() => new Map());
+  const [selectedItemsByChart, setSelectedItemsByChart] = useState<SelectedGroupsWithItems>(() => new Map());
   const [loadedRows, setLoadedRows] = useState(initialStatisticsRows);
   const filteredRows = useMemo(() => filterStatisticsRows(loadedRows, selectedItemsByChart), [loadedRows, selectedItemsByChart]);
   const filteredChartGroups = useMemo(() => summarizeStatisticsRows(filteredRows), [filteredRows]);

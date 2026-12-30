@@ -6,7 +6,7 @@ import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import {useTheme} from '@mui/material/styles';
 import arrowLeftIcon from '../../assets/icons/arrow-left-long.svg';
 import arrowRightIcon from '../../assets/icons/arrow-right-long.svg';
-import type {SelectedItemsByChart, StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
+import type {SelectedGroupsWithItems, StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
 import {getChartIcon} from '../statistics-board/chart-icons.ts';
 
 const chipColors = {
@@ -23,7 +23,7 @@ const clearAllColors = {
 
 type ChipsHeaderProps = {
     groups: StatisticDataGroup[];
-    selectedItemsByChart: Readonly<SelectedItemsByChart>;
+    selectedItemsByChart: Readonly<SelectedGroupsWithItems>;
     onDeleteChip: (chartId: StatisticDataGroup['id']) => void;
     onClearAll: () => void;
 };

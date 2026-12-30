@@ -3,12 +3,12 @@ import Box from '@mui/material/Box';
 import ChartCard from './chart-card.tsx';
 import ChartDialog from './chart-dialog.tsx';
 import type {ChartItemSelection} from './chart-legend.tsx';
-import type {SelectedChartItems, SelectedItemsByChart, StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
+import type {SelectedChartItems, SelectedGroupsWithItems, StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
 
 const cardGap = 'clamp(6px, 1.35vmin, 24px)';
 type StatisticsPageProps = {
     groups: StatisticDataGroup[];
-    selectedItemsByChart: Readonly<SelectedItemsByChart>;
+    selectedItemsByChart: Readonly<SelectedGroupsWithItems>;
     onSelectItem: (chartId: StatisticDataGroup['id'], item: StatisticDataItem, multiSelect: boolean) => void;
     onApplyFilter: (chartId: StatisticDataGroup['id'], items: Readonly<SelectedChartItems>) => void;
 };
