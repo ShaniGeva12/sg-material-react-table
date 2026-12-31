@@ -10,12 +10,16 @@ import filterIcon from '../../assets/icons/filter.svg';
 import type {SelectedChartItems, StatisticDataGroup, StatisticDataItem} from '../../types_interfaces/statistic-data-item.tsx';
 import type {ChartItemSelection} from './chart-legend.tsx';
 
+const checkboxSx = {color: '#b9b9b9', '&.Mui-checked, &.MuiCheckbox-indeterminate': {color: '#90caf9'}};
+
 function ChartFilter({group, selection}: {group: StatisticDataGroup; selection: ChartItemSelection}) {
     const {direction} = useTheme();
     const popoverId = useId();
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [draft, setDraft] = useState<SelectedChartItems>(() => new Map());
     const horizontalEnd = direction === 'rtl' ? 'left' : 'right';
+    const checkedCount = group.data.filter(({id}) => draft.has(id)).length;
+    const allChecked = checkedCount > 0 && checkedCount === group.data.length;
 
     function updateDraft(item: StatisticDataItem, checked: boolean) {
         setDraft((current) => {
@@ -57,6 +61,18 @@ function ChartFilter({group, selection}: {group: StatisticDataGroup; selection: 
                 }}}
             >
                 <Box sx={{maxHeight: 'min(50dvh, 320px)', overflowY: 'auto', display: 'grid', px: 1.5, py: 0.5}}>
+                    <FormControlLabel
+                        sx={{m: 0}}
+                        label="check all"
+                        control={<Checkbox
+                            size="small"
+                            checked={allChecked}
+                            indeterminate={checkedCount > 0 && !allChecked}
+                            disabled={group.data.length === 0}
+                            onChange={() => setDraft(allChecked ? new Map() : new Map(group.data.map((item) => [item.id, item])))}
+                            sx={checkboxSx}
+                        />}
+                    />
                     {group.data.map((item) => (
                         <FormControlLabel
                             key={item.id}
@@ -65,7 +81,7 @@ function ChartFilter({group, selection}: {group: StatisticDataGroup; selection: 
                                 size="small"
                                 checked={draft.has(item.id)}
                                 onChange={(_, checked) => updateDraft(item, checked)}
-                                sx={{color: '#b9b9b9', '&.Mui-checked': {color: '#90caf9'}}}
+                                sx={checkboxSx}
                             />}
                             label={item.label}
                         />
